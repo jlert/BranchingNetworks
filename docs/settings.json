@@ -1,0 +1,2621 @@
+{
+ "about": "Every setting of Branching Networks app 8, read off the running app by python_code/settings_list.py. 'key' is the name in a preset and for netgrow_run.py --set.",
+ "settings": [
+  {
+   "key": "terminals",
+   "label": "Tips",
+   "section": "Grow",
+   "under_more": false,
+   "kind": "whole number",
+   "default": 4500,
+   "slider": [
+    20.0,
+    40000.0
+   ],
+   "box": [
+    20.0,
+    400000.0
+   ],
+   "app7_label": "terminals",
+   "tooltip": "How many end-tips (the finest twigs) the network has.\nThis is the single density control. Doubling it roughly halves the spacing between tips, so the picture gets finer, not bigger.\nIt is used only by Render Final. The preview is grown at draft terminals, so moving this changes nothing on screen until you render.\nCost: time and memory grow with it. 4,500 takes about 25 s."
+  },
+  {
+   "key": "draft_terminals",
+   "label": "Draft tips",
+   "section": "Grow",
+   "under_more": false,
+   "kind": "whole number",
+   "default": 450,
+   "slider": [
+    20.0,
+    20000.0
+   ],
+   "box": [
+    20.0,
+    400000.0
+   ],
+   "app7_label": "draft terminals",
+   "tooltip": "How many terminals the quick preview uses while you adjust things.\n450 keeps every change nearly instant. Raising it shows more of the fine detail without pressing Render Final, at the cost of a slower response to each slider move.\nIt is used as set even when it is MORE than the terminals above, so a draft can show more branches than the final will."
+  },
+  {
+   "key": "detail",
+   "label": "Path detail",
+   "section": "Grow",
+   "under_more": false,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    1.0,
+    6.0
+   ],
+   "box": [
+    0.1,
+    99.0
+   ],
+   "app7_label": "detail ratio",
+   "tooltip": "How much finer the invisible routing lattice is than the tip spacing.\nBranches may only travel along that lattice, so this sets how much room a branch has to wander between one tip and the next.\nType into the box to go past the slider: it accepts up to 99, and the estimate under these controls tells you what it will cost before you commit.\n1.5 = branches run nearly straight and angular. 3 (default) = natural meander. 5+ = slightly smoother, and much slower: cost grows with the SQUARE of this number.\n\nBELOW 1 the lattice is COARSER than the tips, which is a look of its own rather than a finer or coarser version of the normal one. Tips that land on the same lattice point merge, so the inside of the shape thins to a few heavy limbs while the tips along the outline stay. With artery and vein nearly every lattice point becomes a capillary tip, a tree may not pass through the other tree's tips, and the two fence each other out of whole regions, leaving parts of the shape empty. The lower, the emptier. Most worth trying on a single trunk.\nThe slider stops at 1: TYPE into the box to go lower, down to 0.1. At a few dozen terminals artery and vein can fail down there, and says so.\nFor a sparser network of the NORMAL look, lower the terminals instead."
+  },
+  {
+   "key": "stem_len",
+   "label": "Trunk length",
+   "section": "Branches",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.19,
+   "slider": [
+    0.0,
+    0.5
+   ],
+   "box": [
+    0.0,
+    1.5
+   ],
+   "app7_label": "length",
+   "tooltip": "How far the trunk runs from the root before anything may branch off it, as a fraction of the shape's width. Also set by dragging on the canvas."
+  },
+  {
+   "key": "bundle",
+   "label": "Twig branching",
+   "section": "Branches",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.8,
+   "slider": [
+    0.5,
+    1.0
+   ],
+   "box": [
+    0.3,
+    2.0
+   ],
+   "app7_label": "twig branchiness",
+   "tooltip": "How freely the SMALLEST vessels branch.\n1.0 = every twig keeps its own channel: the river-delta / fan look. 0.67 = Murray's law, the vascular look. Lower = twigs merge early into fewer, heavier lines.\n\nThe box goes to 2, but the real ceiling is 1 PLUS trunk dominance: past that the solver clips it and nothing more changes. Measured at trunk dominance 0.45, values up to 1.6 still did something and 1.6 and 3.0 were identical. At trunk dominance 0, anything at or above 1.0 is identical."
+  },
+  {
+   "key": "trunk",
+   "label": "Trunk dominance",
+   "section": "Branches",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.45,
+   "slider": [
+    0.0,
+    0.7
+   ],
+   "box": [
+    0.0,
+    0.95
+   ],
+   "app7_label": "trunk dominance",
+   "tooltip": "How much of that branching freedom the THICK vessels lose.\n0 = all sizes behave alike. Higher = big vessels merge harder than small ones, so flow gathers into dominant trunks while the periphery stays feathery."
+  },
+  {
+   "key": "join_strength",
+   "label": "Hierarchy (0 = off)",
+   "section": "Branches",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    6.0
+   ],
+   "app7_label": "hierarchy (0 = off)",
+   "tooltip": "Blend between the two looks: 0 = twigs may sprout anywhere, including straight off a trunk. Higher = a branch may only join a vessel of comparable size, so twigs must gather into a limb before meeting a main. 1.6 is full strength."
+  },
+  {
+   "key": "join_ratio",
+   "label": "Smallest side branch, 1 in",
+   "section": "Branches",
+   "under_more": true,
+   "kind": "number",
+   "default": 8.0,
+   "slider": [
+    4.0,
+    60.0
+   ],
+   "box": [
+    1.5,
+    2000.0
+   ],
+   "units": "1 in",
+   "app7_label": "hierarchy limit",
+   "tooltip": "The size threshold the rule uses, in FLOW. 8 means a branch must carry at least one eighth of the vessel it joins.\nFlow 8 is a 2x radius ratio, 27 is 3x, 64 is 4x. Lower = stricter. Only has an effect when hierarchy is above 0."
+  },
+  {
+   "key": "noise_amp",
+   "label": "Wander",
+   "section": "Branches",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    6.0
+   ],
+   "app7_label": "wander",
+   "tooltip": "How much branches meander.\n0 = shortest paths, which run straight at the root and read as a fan. 1 = organic wander. 2 = restless and curly."
+  },
+  {
+   "key": "straighten",
+   "label": "Straighten big vessels",
+   "section": "Branches",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    3.0
+   ],
+   "box": [
+    0.0,
+    20.0
+   ],
+   "app7_label": "straighten big",
+   "tooltip": "Fractal wiggle. 0 leaves every vessel as wiggly as every other, which is what versions up to now did and what makes a dense render look uniformly restless.\n\nAbove 0 each vessel is pulled onto its OWN course, ignoring the side branches hanging off it, by an amount that rises with its size. A trunk then runs nearly straight through its own forks while the twigs keep wandering, the way a real artery does against its capillaries.\n\nMeasured turning per unit length against the thinnest vessels: off it runs 1.00, 1.40, 0.92, 0.86, 0.24 from twig to trunk, which is flat and worst in the middle. At 1.0 it runs 1.00, 0.73, 0.43, 0.25, 0.14, so every doubling of radius roughly halves the wiggle.\n\nThere is no ceiling at 1. Above it the per-step strength is held and the number of passes grows, so the big vessels keep straightening while the taper holds and the twigs still never move. Measured at 4.0 the bands run 1.00, 0.53, 0.27, 0.23, 0.22, and nothing leaves the shape.\n\n`wander` still sets how much anything wiggles at all. This sets how that is shared out by size."
+  },
+  {
+   "key": "murray",
+   "label": "Even thickness",
+   "section": "Branches",
+   "under_more": false,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    2.0,
+    12.0
+   ],
+   "box": [
+    1.5,
+    200.0
+   ],
+   "app7_label": "uniform thickness",
+   "tooltip": "How UNIFORM the vessel thickness is.\n\nThis is Murray's exponent, and the whole taper hangs off it. 3 is the physiological value for a blood vessel and is what every version of this app until now used. LOWER makes the trunk dominate: at 2 a vessel carrying 1,000 tips is 32 times a twig instead of 10 times. HIGHER flattens the taper towards a constant-diameter tube.\n\nMeasured exponents in real vasculature run about 2.3 to 3.0 in large arteries and close to 3 in small ones, so 2.3 to 3.0 is the anatomically defensible range and anything outside it is a stylistic choice.\n\nThe interstitial network has its own copy, under the same name."
+  },
+  {
+   "key": "flow_var",
+   "label": "Lopsided forks",
+   "section": "Branches",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    6.0
+   ],
+   "app7_label": "uneven demand",
+   "tooltip": "How UNEVENLY the tissue draws blood. 0 gives every terminal the same appetite, which is what every version until now did and is bit-identical to it.\n\nWhat it buys is BRANCH ASYMMETRY. A network whose sinks all draw the same amount branches evenly, two similar children at every fork, and that evenness is the main thing that reads as computer-generated. Give the terminals different appetites and the forks go lopsided on their own: one dominant axis shedding side branches, which is what a real tree does.\n\nMeasured on the lung, the median ratio of the two children's flows at a fork:\n    0.0    0.400      forks under 0.15:  21%\n    0.8    0.269                         28%\n    1.6    0.137                         51%\n\nThe number is the spread (log-normal sigma). The total flow is held at exactly what it was, so the trunk does not change size as you raise this. Above about 2 the spread gets extreme and a few terminals take most of the blood.\n\nIt goes into the cost function, not on top of it, so every pass renegotiates the layout around it and the result is a network the solver believes in rather than one bent afterwards."
+  },
+  {
+   "key": "stem_wiggle",
+   "label": "Trunk wiggle, degrees",
+   "section": "Branches",
+   "under_more": true,
+   "kind": "number",
+   "default": 40.0,
+   "slider": [
+    0.0,
+    80.0
+   ],
+   "box": [
+    0.0,
+    180.0
+   ],
+   "units": "degrees",
+   "app7_label": "wiggle",
+   "tooltip": "How much the trunk bows on its way in, in degrees. 0 is a ruler line, 40 reads as natural, 70+ looks gnarled."
+  },
+  {
+   "key": "stem_bare",
+   "label": "Bare trunk",
+   "section": "Branches",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.4,
+   "slider": [
+    0.0,
+    0.8
+   ],
+   "box": [
+    0.0,
+    0.98
+   ],
+   "app7_label": "bare fraction",
+   "tooltip": "The fraction of the trunk nearest the root that is kept completely bare. Nothing may attach there at all, so the trunk emerges cleanly the way a real bronchus does."
+  },
+  {
+   "key": "stem_join_penalty",
+   "label": "Fewer branches on trunk",
+   "section": "Branches",
+   "under_more": true,
+   "kind": "number",
+   "default": 2.5,
+   "slider": [
+    1.0,
+    6.0
+   ],
+   "box": [
+    1.0,
+    50.0
+   ],
+   "app7_label": "entry toll",
+   "tooltip": "Extra cost charged for joining the trunk along its length. A thick limb spreads the toll over lots of flow and can pay it; a single twig cannot. Raise it for a barer trunk."
+  },
+  {
+   "key": "seed",
+   "label": "Variation",
+   "section": "Grow",
+   "under_more": false,
+   "kind": "whole number",
+   "default": 3,
+   "box": [
+    0,
+    999999
+   ],
+   "app7_label": "variation",
+   "tooltip": "Changes every point and inlet: a completely different network in the same style. Deterministic, so a number you like can be written down and returned to."
+  },
+  {
+   "key": "noise_seed",
+   "label": "Meander number",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 11,
+   "box": [
+    0,
+    999999
+   ],
+   "app7_label": "meander",
+   "tooltip": "Keeps the layout but re-routes the meander: a family resemblance rather than a new network."
+  },
+  {
+   "key": "trunk_pt",
+   "label": "Trunk width, pt",
+   "section": "Draw",
+   "under_more": false,
+   "kind": "number",
+   "default": 7.0,
+   "slider": [
+    1.0,
+    16.0
+   ],
+   "box": [
+    0.05,
+    80.0
+   ],
+   "units": "pt",
+   "app7_label": "trunk width",
+   "tooltip": "Drawn width of the thickest vessel, in points. A point is measured as it is in the PNG export, which draws the view 8 inches across, so the SVG export draws the same width.\n\nWhile trunk exclusion zone is above 0 this also sizes the zone, so changing it grows the network again."
+  },
+  {
+   "key": "tip_pt",
+   "label": "Tip width, pt",
+   "section": "Draw",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.16,
+   "slider": [
+    0.05,
+    1.5
+   ],
+   "box": [
+    0.01,
+    20.0
+   ],
+   "units": "pt",
+   "app7_label": "tip width",
+   "tooltip": "Drawn width of the finest twig, in points.\n\nWhile trunk exclusion zone is above 0 this also sizes the zone near the top of the trunk, where the trunk tapers toward it, so changing it grows the network again."
+  },
+  {
+   "key": "trunk_zone",
+   "label": "Trunk exclusion zone",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    10.0
+   ],
+   "app7_label": "trunk exclusion zone",
+   "tooltip": "Keeps branches and tips out of the TRUNK, from its base to the top of its handle on the canvas (Trunk length, in Branches). In trunk widths: 0 is off, 1 keeps them out of the width the trunk is drawn at, 2 out of twice that.\n\nTwo things happen while the network grows. Travel inside the zone costs more, so twigs stop running along beside the trunk, and tips that would sit inside the zone are dropped, because a tip is a place the network must reach and no price talks it out of going there. Branches still leave the trunk; they cross the zone on the way out.\n\nThe zone is sized by trunk width and tip width, so while it is on, those two and padding grow the network again instead of only redrawing it.\n\nIn 3D the network is the same one, so the zone carries into the mesh. The TUBES take their thickness from trunk radius in 3D export, though, and can still overlap if that is set wider than the width the zone was grown for."
+  },
+  {
+   "key": "color_mode",
+   "label": "Colour",
+   "section": "Draw",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Solid",
+   "choices": [
+    "Solid",
+    "Thickness",
+    "Depth"
+   ],
+   "app7_label": "colour",
+   "tooltip": "Solid draws the whole network in one colour, which the chip beside it sets. Thickness and Depth shade it by vessel thickness or by distance travelled from the root, using the colour map below."
+  },
+  {
+   "key": "meander",
+   "label": "Amount",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    1.0,
+    1.6
+   ],
+   "box": [
+    1.0,
+    3.0
+   ],
+   "app7_label": "amount",
+   "tooltip": "Make the vessels WANDER instead of running straight between their junctions, the way a capillary or a marsh creek does.\n\nThe number is SINUOSITY: the vessel's length divided by the straight-line distance between its two ends. 1.00 is off and returns exactly the network the solver produced. Real vessels run about 1.1 in quiet tissue and 1.2 to 1.5 in a healing wound; tumour vasculature goes higher still.\n\nEvery vessel is given the same sinuosity whatever its size, so this sets HOW MUCH they wander and `scale by` sets how big the wandering is. Above about 1.3 the finest vessels have too few vertices to bend smoothly and start to look angular.\n\nIt runs after the solve and changes no topology, so nothing re-grows when you move it."
+  },
+  {
+   "key": "meander_scale",
+   "label": "Scale by",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Radius",
+   "choices": [
+    "Radius",
+    "Length"
+   ],
+   "app7_label": "scale by",
+   "tooltip": "What decides the SIZE of the wandering.\n\nRadius: the wavelength is proportional to the vessel's own radius, so a thick vessel gets a few long slow bends and a twig gets short tight ones. This is the one to use on a capillary bed. Measured there, wiggle size against radius correlates +0.72 with this and -0.10 with Length.\n\nLength: every vessel gets the same NUMBER of bends over its own length. On a single trunk the two look nearly identical, because a tree's vessel length already tracks its radius at +0.80. In a capillary bed the same figure is +0.03, so Length makes every vessel wiggle at the same size there."
+  },
+  {
+   "key": "meander_bends",
+   "label": "Bends per vessel",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 2.0,
+   "slider": [
+    0.5,
+    8.0
+   ],
+   "box": [
+    0.25,
+    40.0
+   ],
+   "app7_label": "bends per vessel",
+   "tooltip": "Length mode only. How many bends a vessel gets over its whole length, whatever its size. 1.5 to 2.5 reads as a river; above about 6 it stops being a meander and becomes crinkle."
+  },
+  {
+   "key": "meander_wavelength",
+   "label": "Trunk wavelength",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.35,
+   "slider": [
+    0.05,
+    1.0
+   ],
+   "box": [
+    0.01,
+    4.0
+   ],
+   "app7_label": "trunk wavelength",
+   "tooltip": "Radius mode only. The wavelength of the THICKEST vessel's meander, as a fraction of the whole shape. Every thinner vessel gets a proportionally shorter one.\n\nA vessel is never given a bend longer than itself: a short twig whose radius asks for a long wavelength would otherwise be bent into a loop several times its own length and drawn as a long straight line across the picture."
+  },
+  {
+   "key": "cmap",
+   "label": "Colour map",
+   "section": "Draw",
+   "under_more": false,
+   "kind": "choice",
+   "default": "inferno",
+   "choices": [
+    "inferno",
+    "viridis",
+    "plasma",
+    "magma",
+    "cividis",
+    "coolwarm",
+    "Reds",
+    "Blues",
+    "gray",
+    "gray_r"
+   ],
+   "app7_label": "colour map",
+   "tooltip": "Palette for the shading."
+  },
+  {
+   "key": "cost_strength",
+   "label": "Painting strength",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.6,
+   "slider": [
+    0.0,
+    10.0
+   ],
+   "box": [
+    0.0,
+    60.0
+   ],
+   "app7_label": "painting strength",
+   "tooltip": "How hard the density painting pulls. 0 ignores it. Higher makes vessels crowd into the dark areas more strongly.\n\nThe box goes to 60 and it keeps doing something most of that way: measured, the network was still changing at 40. Past roughly 80 it stops improving and starts going WRONG, because the edge costs are exponential in this number and the shortest-path arithmetic runs out of float precision. If a very high value looks worse rather than stronger, that is why."
+  },
+  {
+   "key": "cost_invert",
+   "label": "Invert painting",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "invert painting",
+   "tooltip": "Swap the painting, so the LIGHT areas are where the network crowds."
+  },
+  {
+   "key": "tips_from",
+   "label": "Tips come from",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Fill the shape",
+   "choices": [
+    "Fill the shape",
+    "The shape outline",
+    "The drawing's colours",
+    "Scattered tufts"
+   ],
+   "app7_label": "tips come from",
+   "tooltip": "Where the tips are allowed to be.\n\nFill the shape scatters them evenly through it, which is what every version until now did and is still the default.\n\nThe shape outline puts every tip on the edge of the shape and nowhere else, so the branches reach outward and the middle fills with the vessels going there. Needs no extra drawing, and it is the one worth trying first.\n\nThe drawing's colours reads a multi-colour SVG: draw the shape in one colour and each target in another, in the SAME file. Which colour is which is measured, not guessed, so a stroked outline, a filled patch and a drawn line are all told apart.\n\nScattered tufts puts a burst of fine twigs at the end of each stalk, the way a glomerulus sits at the end of its tubule."
+  },
+  {
+   "key": "tips_canopy",
+   "label": "Canopy depth",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.12,
+   "slider": [
+    0.0,
+    0.4
+   ],
+   "box": [
+    0.0,
+    0.4
+   ],
+   "app7_label": "canopy depth",
+   "tooltip": "How far below the target the last big branching happens, as a fraction of the shape. This is the control that decides whether the middle of the shape is bare or full of structure.\n\nIt exists because naming where the tips go does not say how to reach them: the cheapest way to touch a row of tips is one pipe running ALONG the row with stubs hanging off it, which is a gutter and not a tree. This prices travel near the target, so the branches have to arrive already divided.\n\n0.03 gives a fringe right at the target, 0.12 gives a tree, and past about 0.2 it goes backwards: measured, it starves the middle and leaves a few long parallel trunks. To fill the shape use Background instead.\n\nDisabled for a target that is an AREA, which has nothing to run along, and in artery-and-vein mode, where it measured worse."
+  },
+  {
+   "key": "tips_comb",
+   "label": "Comb the ends",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    1.0,
+    1000.0
+   ],
+   "box": [
+    1.0,
+    1000000.0
+   ],
+   "app7_label": "comb the ends",
+   "tooltip": "Combs the last twigs straight into the target instead of letting them lean together the moment they can. 1 is off.\n\nTwo neighbouring tips sit one tip spacing apart, so merging costs only that much sideways travel and they merge almost at once: measured, the branch point a tip hangs off sits 1 to 2 TIP SPACINGS from the target no matter what Canopy depth is doing. That is the frill hugging the target, and canopy depth has no grip on it at all. This does: it makes SIDEWAYS travel near the target dear while travel straight AT it stays free, so a stalk may run in but two stalks cannot lean together to meet.\n\nWorth about 1.75x on the stalk length at its best, around 8 to 16, and it goes BACKWARDS past about 25 by that measure. It is not capped there: the slider runs to 1,000 and you can type up to a million.\n\nWhat happens up there, measured, is that the tree loses its forks one by one and finally collapses into a single path: 162 leaves at comb 1, 80 at 100, 10 at 1,000, 2 at 10,000, and 1 with no forks at all above about 300,000. The solver is being correct, not breaking. Once sideways travel near the target is dear enough, sharing ONE expensive corridor beats 162 separate crossings of it, so everything piles into one vessel.\n\nAbove about 300,000 the result stops changing: checked, byte for byte identical at 300,000 and at 10^18. Every value still gives a valid network with every tip reached and nothing outside the shape.\n\nBe warned it is the smaller of the two controls here. The TIP COUNT has a bigger grip on how crowded the frill looks: halving the tips doubles the stalk in absolute terms. What the comb changes that nothing else does is the character, twigs running straight and parallel into the target."
+  },
+  {
+   "key": "tips_background",
+   "label": "Background, %",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    400.0
+   ],
+   "box": [
+    0.0,
+    400.0
+   ],
+   "units": "%",
+   "app7_label": "background %",
+   "tooltip": "Extra tips scattered through the whole shape, as a percentage of the target's own.\n\nThe rest of the shape is bare because nothing there draws flow: between the root and the target the tree is pure transport, and cheap transport means few thick trunks. If vessels are wanted there, something there has to ask for blood. This is that.\n\nMeasured on a box with the tips on its top edge, the gap from a random point to the nearest vessel: 9.2% of the box at 0%, 2.8% at 25%, 1.6% at 100%, 0.9% at 300%. The hierarchy survives, because these are real terminals at real depths.\n\nIt is a percentage and not a spacing on purpose. A line gets its tips in one dimension and the shape around it in two, so one spacing for both swamps the target nine to one.\n\nDisabled in artery-and-vein mode: there a terminal is a capillary join, so a background puts joins all over the shape. Measured, capillary lying off the target went from 26% to 65%. Use Exchange zone depth there instead."
+  },
+  {
+   "key": "tips_tufts",
+   "label": "How many tufts",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "whole number",
+   "default": 40,
+   "box": [
+    1,
+    400
+   ],
+   "app7_label": "how many",
+   "tooltip": "How many tufts. Each one is a little burst of fine twigs at the end of its own stalk, so the trunk reaches out to a field of glands rather than to a spread of single tips."
+  },
+  {
+   "key": "tips_tuft_size",
+   "label": "Tuft size",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.05,
+   "slider": [
+    0.01,
+    0.3
+   ],
+   "box": [
+    0.01,
+    0.3
+   ],
+   "app7_label": "tuft size",
+   "tooltip": "How big each tuft is, in fractions of the shape. 0.05 on a lung gives about twenty tips per tuft. Larger tufts take more of the tip budget each, so at a fixed density fewer, bigger tufts and more, smaller ones cost the same."
+  },
+  {
+   "key": "tips_exchange",
+   "label": "Exchange zone depth",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    1.0
+   ],
+   "app7_label": "exchange zone depth",
+   "tooltip": "How deep the zone is that the artery and the vein are allowed to meet in, as a fraction of the shape. 0 keeps the target exactly as drawn.\n\nA line target puts every join on one line and the two trees meet in a seam. Thickening it gives them a real organ to interdigitate in, and it is the dial that keeps the artery below and the vein above while filling more of the shape. Measured on the box, with the share of each tree that stays on its own side: a line gives 62 joins and 28%, 14% deep gives 357 joins and 86%, 29% deep gives 772 and 90%."
+  },
+  {
+   "key": "grow_rounds",
+   "label": "Grow in rounds",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "grow in rounds",
+   "tooltip": "Grow the tips in rounds, instead of scattering them all before the solve.\n\nEach round, any part of the shape that no vessel is close enough to feed is hungry. New tips sprout just outside the fed edge, where the hungry tissue calls loudest, and the whole network is solved again, starting from the vessels the last round left. So the vessels that led the growth become the trunks, and the network looks grown rather than planned.\n\nOff scatters the tips as every version before it did, and gives exactly the network it always gave.\n\nterminals still sets the tip count: a grown network lands within about 10 to 15% of what scattered tips give. follow the draft does nothing here, because a grown draft's vessels are where its own rounds put them.\n\nSlower than scattering, 3 to 10 times. Measured on the lung at 4,500 tips and a path detail of 6: 11 seconds with an even front and 26 with a fingered one, against 3 scattered.\n\nFlat shapes, one trunk, and tips that fill the shape, for now. Anywhere else the box greys out and says why."
+  },
+  {
+   "key": "grow_front",
+   "label": "Even to fingered",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    2.0
+   ],
+   "app7_label": "even to fingered",
+   "tooltip": "How the growth front advances.\n\n0, an even front: every spot along the fed edge sprouts each round, so the network grows outward as a ring, and the finished network keeps faint growth rings.\n\n1, a fingered front: only the loudest tenth of the edge sprouts each round, and the call of the hungry tissue carries far. A bump that sticks out into open ground hears more hunger than a bay beside it, so it wins and sticks out further. The fingers race ahead and become the big trunks.\n\nIn between blends the two. Type past 1 for fewer, longer fingers; above about 1.5 a growth can take thousands of rounds.\n\nOne dial for what the prototype had as two, how much of the front sprouts and how far the call carries, because both push the same way."
+  },
+  {
+   "key": "grow_step",
+   "label": "Step",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "number",
+   "default": 2.0,
+   "slider": [
+    1.0,
+    5.0
+   ],
+   "box": [
+    0.25,
+    20.0
+   ],
+   "app7_label": "step",
+   "tooltip": "How far past the fed edge a round may sprout, in feeding radii (how far a vessel feeds the tissue around it).\n\nShort steps give a lumpy, slower front; long leaps scatter each round's sprouts more widely. It changes the front while it grows much more than the finished network. The pictures were made at 2."
+  },
+  {
+   "key": "grow_stop",
+   "label": "Stop at % fed",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "number",
+   "default": 100.0,
+   "slider": [
+    5.0,
+    100.0
+   ],
+   "box": [
+    1.0,
+    100.0
+   ],
+   "app7_label": "stop at % fed",
+   "tooltip": "Stop growing once this much of the shape is fed, to keep a network part way through its growth: fingers reaching into ground not yet served, the look that is lost once everything fills in.\n\n100 grows until nothing is hungry enough to be worth a tip. The share is measured on the routing points, so a finished network reads 96 to 99, not 100."
+  },
+  {
+   "key": "point_pattern",
+   "label": "Point pattern",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Hexagonal",
+   "choices": [
+    "Hexagonal",
+    "Square",
+    "Dart throwing"
+   ],
+   "app7_label": "point pattern",
+   "tooltip": "The arrangement the points sit on, which decides the directions a branch is allowed to travel.\nHexagonal gives sixfold combs, like a fern or a feather. Square gives right angles, like weaving or hatching.\nOnly matters when jitter is low; at 0.33 the lattice is invisible either way.\n\nDart throwing is the original scatterer, and it is a different thing rather than a third lattice. It flings a point down at random, and if it lands too close to one already placed it is thrown away and tried again, so there is a GUARANTEED minimum gap. Measured, it never puts two points closer than 1.00 spacings; a hexagonal lattice jittered by 0.33 sometimes puts them at 0.49, so the lattice occasionally clumps in a way this never does.\n\nIt costs about 9x the time: measured on the lung, 7.1 seconds against 62.3 at 20,000 tips. Point jitter greys out when it is chosen, because there is no lattice to nudge the points off."
+  },
+  {
+   "key": "jitter",
+   "label": "Jitter",
+   "section": "Grow",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.33,
+   "slider": [
+    0.0,
+    0.5
+   ],
+   "box": [
+    0.0,
+    1.5
+   ],
+   "app7_label": "point jitter",
+   "tooltip": "How far each point is nudged off its lattice position.\n0.33 (default) looks completely scattered and organic.\n0 leaves the lattice perfectly regular, and the branches inherit its symmetry: measured direction bias rises from 1.8x to about 6x, which is the fern or weave look.\nAnything between slides smoothly from one to the other."
+  },
+  {
+   "key": "pad_pct",
+   "label": "Padding, %",
+   "section": "Draw",
+   "under_more": false,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    0.0,
+    20.0
+   ],
+   "box": [
+    0.0,
+    100.0
+   ],
+   "units": "%",
+   "app7_label": "padding %",
+   "tooltip": "Extra white margin OUTSIDE the page, as a percentage of the page's larger side.\n\n0 gives you the page exactly: a shape 800 pt across on a 1000 pt artboard exports at 1000 px with the shape 800 px across, standing where you drew it. The page is the SVG artboard, or the whole image for a PNG.\n\nA 3D SHAPE HAS NO PAGE. There the margin is measured off the mesh's own silhouette, so at 0 the mesh touches all four edges of the export and this is the only way to put air round it. Measured on sphere.obj at 0: the ink reaches every edge, inside the mesh and on its skin alike. Raise it before exporting a 3D view.\n\nLine widths are measured in points across the framed view, so while the trunk exclusion zone is on, changing this changes the zone: grow the network again rather than only redrawing it."
+  },
+  {
+   "key": "show_outline",
+   "label": "Show outline",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "show outline",
+   "tooltip": "The grey line marking the shape, and a second one round the whole page it was drawn on. The view is now the page, so that second line shows only when padding % puts a margin outside it. Turn this off for a clean export."
+  },
+  {
+   "key": "draw_layers",
+   "label": "Show the drawing",
+   "section": "Draw",
+   "under_more": false,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "show the drawing",
+   "tooltip": "Fill the shape, and every colour area you drew in the same Illustrator file, in ITS OWN colour, behind the network. With Scattered tufts it draws the tufts instead, in the colour of the tuft chip.\n\nThe areas are traced from the drawing, so they stay sharp at any export size, and they go to the layered SVG and PSD as layers of their own."
+  },
+  {
+   "key": "layer_fill",
+   "label": "Fill, %",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 35.0,
+   "slider": [
+    0.0,
+    100.0
+   ],
+   "box": [
+    0.0,
+    100.0
+   ],
+   "units": "%",
+   "app7_label": "fill %",
+   "tooltip": "How solid those areas are. It is the layer's opacity, not a paler colour, so in Photoshop and Illustrator it arrives as an opacity you can go on changing."
+  },
+  {
+   "key": "show_grid",
+   "label": "Show the routing grid",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "show the routing grid",
+   "tooltip": "The lattice the branches were allowed to travel on: every edge the solver could have used, under the ones it chose.\n\nThe engines throw the lattice away at the end of a solve unless they are asked to keep it, so turning this on GROWS THE NETWORK AGAIN, once. At final density it is tens of thousands of points and is mostly useful on a draft."
+  },
+  {
+   "key": "grid_fill",
+   "label": "Grid, %",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 30.0,
+   "slider": [
+    0.0,
+    100.0
+   ],
+   "box": [
+    0.0,
+    100.0
+   ],
+   "units": "%",
+   "app7_label": "grid %",
+   "tooltip": "How strongly the grid is drawn. Low: there are far more lattice edges than vessels, and at full strength they bury the network."
+  },
+  {
+   "key": "guide",
+   "label": "Follow the draft",
+   "section": "Grow",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "follow the draft",
+   "tooltip": "Start the final render from the layout the draft found, instead of letting it discover a different one.\n\nEvery edge of the finer graph looks for the nearest vessel of the draft, and if it finds one carrying a real share of the flow it begins already believing that traffic runs there. It is a starting point, not a constraint: every pass is free to renegotiate it, which is the only kind of rule this solver does not eventually undo.\n\nMeasured, the big vessels of a dense render sit 0.13 draft tip spacings from the draft's with this on, against 0.25 to 0.35 with it off. Costs no extra time.\n\nOFF, and disabled, in artery and vein mode. Measured, it does not work there and at high density it makes things worse: big vessel drift went from 1.24 draft tip spacings unguided to 2.25 guided. Two trees competing for the same ground have many near-equal arrangements, and biasing the start just tips the competition into a different one.\n\nDisabled, too, while Grow in rounds is ticked: a grown draft's vessels are where its own rounds put them, so there is no layout for a final to follow.\n\nWhat it cannot do is make a 450-tip draft LOOK like a 45,000-tip render. The dense one has three more generations of vessel below the draft's finest, so its middle sizes sit lower in the range and read as thinner. The draft previews the layout, not the weight."
+  },
+  {
+   "key": "net_kind",
+   "label": "Network",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Single trunk",
+   "choices": [
+    "Single trunk",
+    "Artery and vein"
+   ],
+   "app7_label": "network type",
+   "tooltip": "Single trunk grows one tree from one root, as version 2 did.\nArtery and vein grows two, from two roots, meeting at every terminal through a capillary. Put the two trunks on opposite sides of the shape: that is what gives the two trees a consistent direction to run in."
+  },
+  {
+   "key": "grow_in",
+   "label": "Grow",
+   "section": "Shape",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Filling the shape",
+   "choices": [
+    "Filling the shape",
+    "On its surface"
+   ],
+   "app7_label": "grow (for 3D networks only)",
+   "tooltip": "Only for a 3D mesh.\nFilling the shape puts the network through the inside of a closed mesh, like the bronchi of a lung.\nOn its surface lays it across the skin, like the veins of a leaf. The mesh may be open there, and its rim then behaves exactly like a flat shape's outline."
+  },
+  {
+   "key": "cap_join",
+   "label": "Join style",
+   "section": "Capillaries",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Smoothed",
+   "choices": [
+    "Smoothed",
+    "Averaged",
+    "Link",
+    "Bed"
+   ],
+   "app7_label": "join style",
+   "tooltip": "How the artery is joined to the vein at a terminal.\n\nSmoothed: the two tips become one point and the vessels around it are relaxed, so the artery runs into the vein without a corner. This is the one to use.\nAveraged: the same merge, with no relaxing.\nLink: the two tips stay separate and one capillary is drawn between them.\nBed: a rounded arcade of several capillaries."
+  },
+  {
+   "key": "lobule_gap",
+   "label": "Capillary bed size",
+   "section": "Capillaries",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.72,
+   "slider": [
+    0.3,
+    1.2
+   ],
+   "box": [
+    0.1,
+    2.0
+   ],
+   "app7_label": "terminal size",
+   "tooltip": "How far apart the arterial tip and the venous tip of one terminal sit, as a fraction of the spacing between terminals. This is the size of a capillary bed, and it is the real control over how much the two trees appear to interleave."
+  },
+  {
+   "key": "cap_repel",
+   "label": "Keep the trees apart",
+   "section": "Capillaries",
+   "under_more": false,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    0.0,
+    8.0
+   ],
+   "box": [
+    0.0,
+    20.0
+   ],
+   "app7_label": "avoidance",
+   "tooltip": "How hard each tree avoids the other's channels. 0 lets them overlap and the picture turns to hash. 3 gives a clear interdigitation."
+  },
+  {
+   "key": "tip_toll",
+   "label": "Route around tips",
+   "section": "Capillaries",
+   "under_more": false,
+   "kind": "number",
+   "default": 6.0,
+   "slider": [
+    1.0,
+    12.0
+   ],
+   "box": [
+    1.0,
+    50.0
+   ],
+   "app7_label": "terminal toll",
+   "tooltip": "The toll a path pays for touching a terminal. A path that ENDS at one pays it once; a path that passes THROUGH pays it twice, so passing through is always the more expensive thing to do and the solver routes around instead. This is what stops a capillary joining the middle of a trunk. At 1 it is off, and only 18% of terminals end up being true dead ends instead of 91%."
+  },
+  {
+   "key": "smooth_strength",
+   "label": "Smooth strength",
+   "section": "Capillaries",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.45,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    4.0
+   ],
+   "app7_label": "smooth strength",
+   "tooltip": "Smoothing strength, as in LightWave Modeler's Smooth: each point moves this fraction of the way toward the average of the points it is joined to.\n\nThe box goes to 4 if you want to play. Past 1 a point does not stop at the average, it shoots past it, and with more than one pass that oscillates and can tear the geometry. It is there to experiment with, not because it is sensible."
+  },
+  {
+   "key": "smooth_iters",
+   "label": "Smooth passes",
+   "section": "Capillaries",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 12,
+   "slider": [
+    0.0,
+    40.0
+   ],
+   "box": [
+    0.0,
+    200.0
+   ],
+   "app7_label": "smooth passes",
+   "tooltip": "How many times the smoothing is repeated."
+  },
+  {
+   "key": "smooth_rings",
+   "label": "Smooth spread",
+   "section": "Capillaries",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 2,
+   "slider": [
+    1.0,
+    6.0
+   ],
+   "box": [
+    1.0,
+    20.0
+   ],
+   "app7_label": "smooth spread",
+   "tooltip": "How far out from each join the smoothing reaches, in vessel segments. The strength tapers to nothing at the last one, so there is no seam where the smoothing stops. Higher smooths more and shrinks more: at 2 the network loses about 11% of its total vessel length, at 8 about 15%."
+  },
+  {
+   "key": "cap_blend_span",
+   "label": "Fade to capillary",
+   "section": "Draw",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    12.0
+   ],
+   "box": [
+    0.0,
+    60.0
+   ],
+   "app7_label": "fade to capillary",
+   "tooltip": "Fade the artery and vein colours into the capillary colour as the vessels get fine, so a trunk leaves deep red and arrives at the bed pink.\n\nThe number is where the fade starts, in capillary radii. 0 is off and every vessel keeps its flat colour. 5 means a vessel five times a capillary's radius is still fully red, and everything thinner slides toward the capillary colour. Larger fades over a wider range of sizes.\n\nIt used to fade by distance from a join instead of by size, which only ever touched the one or two thinnest segments beside each join and was invisible at any sensible zoom.\n\nIt also sets where the \"side_fade\" weight map in 3D export starts to fall."
+  },
+  {
+   "key": "m_size",
+   "label": "Object size, m",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.05,
+    5.0
+   ],
+   "box": [
+    0.0,
+    1000.0
+   ],
+   "units": "m",
+   "app7_label": "object size, m",
+   "tooltip": "The larger side of the whole artboard, in metres. LightWave's default unit is the metre, so 1.0 arrives as 1 m.\n\nThis measures the ARTBOARD, not the drawn shape. The lung comes out 0.77 x 1.00 m with the vessels filling 0.46 x 0.87 of it. That is deliberate: the artboard is written as its own layer, so you can line it up with the same artboard in Illustrator and an image painted there projects onto the network in register."
+  },
+  {
+   "key": "m_trunk_mm",
+   "label": "Trunk radius, mm",
+   "section": "3D export",
+   "under_more": false,
+   "kind": "number",
+   "default": 15.0,
+   "slider": [
+    0.5,
+    60.0
+   ],
+   "box": [
+    0.0,
+    1000.0
+   ],
+   "units": "mm",
+   "app7_label": "trunk radius, mm",
+   "tooltip": "Radius of the thickest vessel, in millimetres. This is the 3D twin of the drawn trunk width, and it uses the same law, so the object matches the picture you already tuned by eye."
+  },
+  {
+   "key": "m_tip_mm",
+   "label": "Tip radius, mm",
+   "section": "3D export",
+   "under_more": false,
+   "kind": "number",
+   "default": 1.1,
+   "slider": [
+    0.05,
+    10.0
+   ],
+   "box": [
+    0.0,
+    1000.0
+   ],
+   "units": "mm",
+   "app7_label": "tip radius, mm",
+   "tooltip": "Radius of the finest twig, in millimetres."
+  },
+  {
+   "key": "m_tip_taper",
+   "label": "Tip narrowing",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.35,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    1.0
+   ],
+   "app7_label": "tip narrowing",
+   "tooltip": "Narrow each terminal tip to this fraction of its radius. 0 leaves the tip full width, 0.5 halves it. It is what stops a twig ending in a blunt dome."
+  },
+  {
+   "key": "m_sides_trunk",
+   "label": "Sides at the trunk",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 12,
+   "box": [
+    1,
+    64
+   ],
+   "app7_label": "sides at the trunk",
+   "tooltip": "Polygons around the thickest vessel. 12 is round enough under subdivision; 20 and up only matters if you plan to look down the barrel of the trunk."
+  },
+  {
+   "key": "m_sides_tip",
+   "label": "Sides at the tip",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 4,
+   "box": [
+    1,
+    32
+   ],
+   "app7_label": "sides at the tip",
+   "tooltip": "Polygons around the finest twig. Every vessel in between is interpolated between this and the trunk, so capillaries stay cheap while the trunk stays round. 4 is enough for something a millimetre across.\n\nBelow 3 a vessel stops being a tube:\n\n2 gives a RIBBON, one flat strip of quads across the vessel's own width. No inside, so the surfaces come out double sided.\n\n1 gives a POLYLINE, a chain of two-point polygons down the centre, which LightWave draws as an edge. It carries no width of its own: edge width in LightWave is set per OBJECT, so every two-point polygon in the file shares one. That is the whole reason everything else here is built as tubes.\n\nSet the tip to 1 and the trunk to 12 and the finest vessels cost one point each while the big ones stay round. On the test circle that took 5,758 points down to 2,706, and neither end is capped, because there is nothing to close.\n\nOne oddity to know: at 3 and above the count is forced EVEN, so asking for 3 gives you 4. That is left over from the all-quad junction work, which was rejected."
+  },
+  {
+   "key": "m_ring",
+   "label": "Ring spacing",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.0,
+    4.0
+   ],
+   "box": [
+    0.0,
+    4.0
+   ],
+   "app7_label": "ring spacing",
+   "tooltip": "How far apart the rings sit ALONG a vessel, measured in that vessel's own radius. 1 means a ring every radius. Near the trunk the network's own nodes are closer together than the trunk is wide, 6.3 mm apart on a 15 mm vessel, which is wasted geometry; this thins them out. 0 keeps every node."
+  },
+  {
+   "key": "m_cap",
+   "label": "Vessel ends",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "choice",
+   "default": "One ring",
+   "choices": [
+    "Flat",
+    "One ring",
+    "Two rings",
+    "Open"
+   ],
+   "app7_label": "vessel ends",
+   "tooltip": "How a vessel's two ends are closed, and the biggest single lever you have on polygon count, because a network is mostly ends: the lung is 1,499 vessels, so 2,998 of them.\n\nMeasured against two rings: one ring 82%, flat 59%. Coarsening sides and ring spacing over the whole network only reaches 89%, so reach for this first. At normal viewing one ring is indistinguishable from two. Flat is visibly squared off. Open leaves holes and is for further modelling."
+  },
+  {
+   "key": "m_z_radius",
+   "label": "Thick vessels forward",
+   "section": "3D export",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.1,
+   "slider": [
+    -0.4,
+    0.4
+   ],
+   "box": [
+    -5.0,
+    5.0
+   ],
+   "app7_label": "trunks forward",
+   "tooltip": "Lifts thick vessels out of the plane and pushes thin ones back, which reproduces in 3D the overlap the flat drawing gets for free by drawing thick vessels last. Negative puts the trunks behind instead."
+  },
+  {
+   "key": "m_z_depth",
+   "label": "Z depth by length",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    -0.4,
+    0.4
+   ],
+   "box": [
+    -5.0,
+    5.0
+   ],
+   "app7_label": "depth by length",
+   "tooltip": "Lifts by path length from the root, so the network becomes a shallow dome deepening away from the trunk."
+  },
+  {
+   "key": "m_z_noise",
+   "label": "Undulation",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    0.3
+   ],
+   "box": [
+    0.0,
+    5.0
+   ],
+   "app7_label": "undulation",
+   "tooltip": "A smooth undulation, as a fraction of the object size. This is the one that stops it looking pressed flat."
+  },
+  {
+   "key": "m_z_noise_scale",
+   "label": "Undulation size",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.6,
+   "slider": [
+    0.1,
+    2.0
+   ],
+   "box": [
+    0.1,
+    2.0
+   ],
+   "app7_label": "undulation size",
+   "tooltip": "Feature size of that undulation, in shape widths. Small makes it crinkly, large makes it a gentle bow."
+  },
+  {
+   "key": "m_z_blend",
+   "label": "Smooth the relief",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    0.0,
+    10.0
+   ],
+   "box": [
+    0.0,
+    10.0
+   ],
+   "app7_label": "smooth the relief",
+   "tooltip": "Smooths the relief along each vessel, over this many local radii. Depth from vessel size alone comes out as a staircase, because flow is constant along a run and steps at a junction. This is what makes it a surface rather than a flight of stairs. It moves depth only, never the taper."
+  },
+  {
+   "key": "m_z_image_amount",
+   "label": "Height amount",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    0.5
+   ],
+   "box": [
+    -5.0,
+    5.0
+   ],
+   "app7_label": "height amount",
+   "tooltip": "A grey PNG read as a height field, white high. Line it up with the artboard layer and the network drapes over it."
+  },
+  {
+   "key": "m_segments",
+   "label": "Segments per edge",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 1,
+   "box": [
+    1,
+    32
+   ],
+   "app7_label": "segments per edge",
+   "tooltip": "Cut every segment of the network into this many, on a smooth curve through the nodes the solver found. 1 leaves the mesh exactly as it was.\n\nIt is a plain COUNT so you can predict it: the mesh comes out at about this many times the rings it had, and measured on a real block the points went up by the same 20,321 for every extra segment.\n\nNO ORIGINAL NODE MOVES, so the layout does not change at all: this only puts more, and smoother, geometry along the same vessels. Measured at those original node positions, the crease at a vertex went 38.4 degrees at 1, to 29.8 at 2, 23.9 at 3, 20.0 at 4 and 11.9 at 8.\n\nThis was a SPACING in vessel radii for about a day and it was the wrong unit. The network's segments are all about the same length, so tying rings to the local radius put eight points on a typical tip segment and four on a trunk one, which is the most where they are least wanted.\n\nRing spacing above does nothing while this is over 1: that control only removes rings, and having both decide the same number made them argue. So the first click, from 1 to 2, adds a little more than the ones after it, because it also stops ring spacing taking rings away."
+  },
+  {
+   "key": "m_morphs",
+   "label": "Radius morphs",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "radius morphs",
+   "tooltip": "Write two ENDOMORPHS into the LWO, which LightWave's Morph Mixer reads as sliders on the object.\n\nBoth move every ring vertex along its OWN radius and nothing else, so the centreline, the vessel lengths, the UVs and the polygon list are all untouched and only the thickness changes. Nothing else in the object is affected, and at 0% the object is exactly what it is now.\n\nOff by default because it costs file size: an offset per point that moves. Only points that actually move are stored, so a network drawn as polylines costs almost nothing."
+  },
+  {
+   "key": "m_morph_scale",
+   "label": "Expand to, %",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 150.0,
+   "slider": [
+    25.0,
+    300.0
+   ],
+   "box": [
+    1.0,
+    2000.0
+   ],
+   "units": "%",
+   "app7_label": "expand to, %",
+   "tooltip": "Radius.expand. At 100% in Morph Mixer every vessel is this per cent of the thickness it has now.\n\n150 with a 10 mm trunk and 1 mm tips gives 15 mm and 1.5 mm: the whole network thicker in proportion, the taper unchanged. Under 100 thins it the same way. This is the one for 'a bit heavier' without going back to the exporter."
+  },
+  {
+   "key": "m_morph_uniform",
+   "label": "Uniform at, mm",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 5.0,
+   "slider": [
+    0.0,
+    30.0
+   ],
+   "box": [
+    0.0,
+    1000.0
+   ],
+   "units": "mm",
+   "app7_label": "uniform at, mm",
+   "tooltip": "Radius.uniform. At 100% in Morph Mixer every vessel is this thick, whatever it is now, so the taper is gone.\n\nThe useful part is in between, because Morph Mixer reads a target at any percentage. With a 10 mm trunk, 1 mm tips and this set to 5 mm, 100% gives 5 mm everywhere and 50% gives 7.5 mm trunks and 3 mm tips. So the slider is a control over HOW MUCH DIFFERENCE there is between trunk and twig, after export.\n\nIn the same units as the trunk and tip radii above, so it is read against object size like they are.\n\n0 shrinks every vessel onto its own centreline, where it renders nothing. That is the one for growing the network in LightWave: with the \"grown\" map on, let a node setup run this morph from 100% down to 0% at each point as its time comes, reading \"depth\" for when it appears and \"grown\" for when it is full size."
+  },
+  {
+   "key": "m_uv_tree",
+   "label": "Save flow tree UV",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "save flow tree UV",
+   "tooltip": "Write a SECOND UV map beside the ordinary tube unwrap. In the ordinary one, u runs right round the vessel; in the tree map each vessel gets one narrow column of its own, so there is no seam and the map is a readable picture of the branching. v is identical in both, so a texture that only reads v behaves the same either way.\n\nBoth go into the LWO and you pick one per texture. OBJ has room for one, and gets the ordinary one."
+  },
+  {
+   "key": "m_tree_order",
+   "label": "Tree layout",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Centre",
+   "choices": [
+    "Centre",
+    "Indent"
+   ],
+   "app7_label": "tree layout",
+   "tooltip": "Centre puts a vessel's own line in the middle of everything hanging off it, which reads as a dendrogram. Indent puts the trunk hard left and reads as an indented list."
+  },
+  {
+   "key": "m_tree_alt",
+   "label": "Save 2nd flow tree UV",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "choice",
+   "default": "None",
+   "choices": [
+    "None",
+    "Along the flow",
+    "Along the flow, evened",
+    "Arteriovenous potential",
+    "Potential, evened",
+    "From the nearest root"
+   ],
+   "app7_label": "save 2nd flow tree UV",
+   "tooltip": "Writes a SECOND tree map, tree2_UV, with the same layout but a different flow direction, so you can keep the correct one and a different one side by side in the same object and choose per texture without exporting twice.\n\nArteriovenous potential is the one worth having: it is what version 4.0 used, and its motion across the network reads more smoothly because nothing waits at the capillary. It is also WRONG, in that a pulse doubles back inside 38 of 329 vessels. Use it where the look matters more than the direction.\n\nCosts about another 16% of the file."
+  },
+  {
+   "key": "m_v_mode",
+   "label": "Flow direction",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Automatic",
+   "choices": [
+    "Automatic",
+    "Along the flow",
+    "Along the flow, evened",
+    "Arteriovenous potential",
+    "Potential, evened",
+    "From the nearest root"
+   ],
+   "app7_label": "flow direction",
+   "tooltip": "Which way a texture animated along v travels.\n\nAutomatic is right for both kinds and is what you want. With one trunk it is path length from the trunk. With two it is Along the flow.\n\nAlong the flow puts v = 0 at the artery trunk and v = 1 at the vein trunk, and guarantees that v climbs in the direction the blood moves along EVERY vessel: out from the artery trunk to its tips, across the capillary, and in from the venous tips to the vein trunk. Measured on the test circle, 0 of 329 vessels double back. Both trees keep real distance, so the pattern moves at a constant speed; the one place it is stretched is the handover at each capillary, where a shallow join hands a low arterial v to a high venous one.\n\nAlong the flow, evened reaches every capillary at the same moment, half way along v, so the speed changes from branch to branch instead. It moves the step onto larger vessels rather than removing it.\n\nThe other three run backwards in places, and each is a look of its own. Arteriovenous potential is the smoothest, with no step at the capillary, and is what version 4.0 did; it doubles back inside 38 of 329 vessels, which shows as a pulse meeting itself in the middle of a vessel, and it is the usual choice for \"save 2nd flow tree UV\". Potential, evened is an early attempt at the same idea, 135 of 329. From the nearest root is what version 3 did, and exactly right for a single trunk; with two, both trunks sit at v = 0 with a ridge between them, 165 of 329. All three also rebuild an object made with them.\n\nThe control atlas has a picture of all six moving."
+  },
+  {
+   "key": "m_canvas",
+   "label": "Write the artboard layer",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "write the artboard layer",
+   "tooltip": "Write the artboard as its own layer, a single double-sided rectangle at depth zero. It is what you line up against in Illustrator or Photoshop."
+  },
+  {
+   "key": "m_format",
+   "label": "File format",
+   "section": "3D export",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Both",
+   "choices": [
+    "Both",
+    "LWO for LightWave",
+    "OBJ",
+    "USD for everything else",
+    "All three"
+   ],
+   "app7_label": "file format",
+   "tooltip": "OBJ carries points, polygons, groups, UVs and normals, and nothing else: the weight maps and the vertex colours do not survive it.\n\nLWO2 carries all of that plus vertex colours matching the 2D render, the weight maps, and the sketch colours. Only LightWave reads it. In LightWave, use this one.\n\nUSD (.usda) is the one for everybody else: Blender, Maya, Houdini, C4D and Unreal all read it, and it carries the quads without triangulating, both UV sets, the vertex colours, every weight map as a named per-point array, and the sketch colours per face. It is a text format, so it is larger on disk and slower to load than the LWO."
+  },
+  {
+   "key": "m_sketch",
+   "label": "Sketch colour",
+   "section": "3D export",
+   "under_more": false,
+   "kind": "choice",
+   "default": "None",
+   "choices": [
+    "None",
+    "Distance from the root",
+    "Distance, even amounts",
+    "Limbs",
+    "One per vessel",
+    "Artery and vein"
+   ],
+   "app7_label": "sketch colour",
+   "tooltip": "LightWave's SKETCH COLOURS, written per polygon so Modeler can select by them. LWO only: OBJ has nowhere to put them.\n\nDistance from the root spreads the 13 colours over path length in equal steps, so they read as rings spreading out from the trunk. Distance, even amounts makes every colour cover about the same amount of model instead, at the cost of the rings no longer being equal distances. Limbs cuts the branching tree into 13 contiguous pieces. One per vessel cycles, so neighbouring vessels differ and you can pick out a single one. Artery and vein uses three.\n\nSize and flow are deliberately NOT offered. A network is overwhelmingly twigs, so banding by size leaves most of the colours empty: measured over 13 bands, radius left 5 empty and put 63% of the model in one colour. Distance leaves none empty and its biggest band holds 12.6%."
+  },
+  {
+   "key": "m_steady",
+   "label": "Write the \"steady\" mask",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "write the \"steady\" mask",
+   "tooltip": "Writes a weight map called \"steady\", which is 1 wherever the animated texture moves at its ordinary rate and fades to 0 on the handful of capillary segments where it hands over from artery to vein in one step.\n\nMultiply a displacement by it and the handover stops displacing anything, while every vessel you can actually see is untouched. Measured, the biggest step it leaves open is 0.008 of the range against 0.59 unmasked, 76 times smaller, and it only ever touches vessels under about 14% of trunk radius.\n\nThe handover itself cannot be removed: the route from the arterial trunk through a capillary and out to the venous trunk varies from 2.20 to 4.51 in length on the test network, so a pulse arriving by a short route has to wait for one arriving by a long route, and one number per vertex has nowhere to put that wait except in one step.\n\nOnly written for artery and vein. A single trunk has no handover, so the map would read 100% everywhere."
+  },
+  {
+   "key": "m_side_fade",
+   "label": "Write the \"side_fade\" map",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "write the \"side_fade\" map",
+   "tooltip": "Writes a weight map called \"side_fade\": +100% on the arteries, -100% on the veins, and 0% in the MIDDLE of every capillary, falling steadily between with no step and no flat stretch. It is for putting artery, capillary and vein on ONE surface and driving the colour, or any other channel, from this map through a gradient.\n\nFeed it to a gradient with three keys: the vein colour at -100%, the capillary colour at 0% and the artery colour at +100%. Other channels work the same way. To put every vessel on that one surface, type a name in \"one surface, called\" in the Output box below.\n\nTwo rules meet. On a vessel it is the vessel's radius as a share of \"fade to capillary\" in Draw, so anything that wide or wider is 100% and thinner vessels fall in proportion. On a capillary, meaning everything from the last artery branch to the first vein branch, it falls by distance, through 0 at the halfway point. With fade to capillary at 0 every vessel is 100% and the whole change happens along the capillaries.\n\nIt is not the same as the vertex colours on the fine vessels: those are fully capillary colour at capillary size, which is what made a long capillary one flat stretch.\n\nWritten beside \"side\", which stays a plain +1 / 0 / -1 label. Only for artery and vein. About 6% of the LWO."
+  },
+  {
+   "key": "m_grown",
+   "label": "Write the \"grown\" map (for growth)",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "write the \"grown\" map (for growth)",
+   "tooltip": "Writes a weight map called \"grown\", for animating the network being built in LightWave.\n\nEvery export already carries a map called \"depth\", which is how far each point is from the root, 0% at the trunk and 100% at the furthest tip. That is also WHEN each point appears in the growth animation, so an envelope running 0 to 100% over your shot reveals the network exactly as the animation here does.\n\n\"grown\" is the other half: the moment everything BELOW that point has arrived, which is when the vessel reaches its full thickness. At a tip it equals \"depth\", because a tip is full size as soon as it exists. At the trunk it is 100%, because the trunk is not finished until the last twig is.\n\nUse them together: reveal by \"depth\", and drive thickness between \"depth\" and \"grown\", so the trunk goes on swelling while the twigs fill in. Both are on the same clock, so they can be compared directly. Note the two are EQUAL at a tip, so guard the division if you take (t - depth) / (grown - depth).\n\nOff by default: it is one more map in every file, and only worth writing when you mean to animate the growth.\n\nWritten for an artery and a vein too, since 21 September 2026. Each tree is timed from its OWN root, so the arteries grow out from the arterial trunk and the veins from the venous one, and every capillary is full size the moment it appears."
+  },
+  {
+   "key": "m_tree_maps",
+   "label": "Write \"tree_depth\" and \"tree_grown\"",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "write \"tree_depth\" and \"tree_grown\"",
+   "tooltip": "Writes two more weight maps, \"tree_depth\" and \"tree_grown\": the same pair as \"depth\" and \"grown\", but measured along each tree from its OWN trunk.\n\nUse them for growing an artery and a vein. \"depth\" is measured from whichever trunk is NEAREST, through the capillaries, so an artery twig far out near the vein's trunk gets a small value and appears at the start. Here the arteries run from their trunk to their own furthest tips and the veins from theirs, so the far twigs arrive last. Each half of a capillary takes its own tree's value, and the join between them the lower of the two, so a capillary closes from whichever side reaches it first.\n\nBoth trees grow at the same speed, so the shorter one finishes a little early. Use the pair exactly as depth and grown: reveal by tree_depth, swell between tree_depth and tree_grown.\n\n\"depth\" and \"grown\" are still written as before. On a single trunk there is one tree, and these two come out identical to them. Off by default: two more maps in every file."
+  },
+  {
+   "key": "m_surface",
+   "label": "One surface, called",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "text",
+   "default": "",
+   "units": "called",
+   "app7_label": "one surface, called",
+   "tooltip": "Put every vessel of the network on ONE surface with this name, instead of the usual three: artery, vein and capillary (or vessel, for a single trunk). Leave it empty for the usual three.\n\nMade for the \"side_fade\" weight map on the Texture box: one surface whose gradient reads that map shades artery, capillary and vein in one go, with nothing to reassign in Modeler.\n\nThe same name is used in all three formats: the LWO surface, the OBJ group and material, and the USD subset. Anything but letters, digits and underscores becomes an underscore, because a USD name has to be a plain identifier. The second network keeps its own name, from \"called\" in Interstitial network, and the artboard keeps its own surface. Vertex colours, weight maps and sketch colours are untouched."
+  },
+  {
+   "key": "m_sep",
+   "label": "Separate",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Off",
+   "choices": [
+    "Off",
+    "By branch radius",
+    "By trunk radius"
+   ],
+   "app7_label": "separate",
+   "tooltip": "Puts the arteries and the veins in two LAYERS either side of a gap, so their tubes cannot run through each other, and the capillaries cross the gap from one to the other. Along z on a flat network, along the surface's normal on a skin; `outside` says which tree goes which way.\n\nBy branch radius: every vessel RESTS on the gap, so a trunk rides high and a twig sits close to it, and a branch settles from its parent onto its own height.\nBy trunk radius: every artery at one height and every vein at another, as if each tree were moved as a whole.\n\nNothing looks for crossings: the layers alone keep the two apart. Artery and vein only, flat or on a skin; a network grown inside a volume has no \"up\" to separate along."
+  },
+  {
+   "key": "m_sep_outside",
+   "label": "Outside",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Arteries",
+   "choices": [
+    "Arteries",
+    "Veins"
+   ],
+   "app7_label": "outside",
+   "tooltip": "Which tree goes on the OUTSIDE: outward along the surface's normal on a skin, toward the viewer on a flat network (+z here, and the side facing LightWave's default camera once the LWO is written). The other tree goes the other way."
+  },
+  {
+   "key": "m_sep_gap_mm",
+   "label": "Gap, mm",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 30.0,
+   "slider": [
+    0.0,
+    100.0
+   ],
+   "box": [
+    0.0,
+    2000.0
+   ],
+   "units": "mm",
+   "app7_label": "gap (mm)",
+   "tooltip": "The gap between the two layers, in millimetres, like the trunk and tip sizes above, and scaled into a mesh's own units the same way they are. With By trunk radius the trunks' centres are half the gap plus a trunk radius from the middle.\n\nOn a skin, keep the layers well inside the surface's tightest bend: where the surface turns sharply, a vessel pushed out on one side can reach one pushed in on the other."
+  },
+  {
+   "key": "m_sep_ease",
+   "label": "Ease",
+   "section": "3D export",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.3,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    1.0
+   ],
+   "app7_label": "ease",
+   "tooltip": "By branch radius only. How far along a branch it takes to settle from its parent's centre down onto its own height, as a share of the branch's length. Small drops a branch quickly onto the gap; 1 lowers it gradually all the way to its end. A branch never bends tighter than a tube can, whatever this says."
+  },
+  {
+   "key": "anim_what",
+   "label": "What to animate",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Growth",
+   "choices": [
+    "Growth",
+    "Solver passes"
+   ],
+   "app7_label": "what to animate",
+   "tooltip": "Growth reveals a FINISHED network from the root outwards, branch by branch. Two kinds of movement can be mixed into it, bend and crowding, and they are independent: either, both, or neither.\n\nSolver passes shows something that happens before any of that: the 24 reinforcement passes the progress bar counts, in which every terminal starts with its own separate route home and they gather into a tree. It is a picture of the program deciding where the vessels go, and it is the only one of the two that works for an artery and a vein."
+  },
+  {
+   "key": "anim_ease",
+   "label": "Speed curve",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.3,
+    3.0
+   ],
+   "box": [
+    -20.0,
+    100.0
+   ],
+   "app7_label": "speed curve",
+   "tooltip": "How the growth is spread over the frames. It changes WHEN things appear, never where.\n\n1 is even: the growing front travels at a steady rate from the trunk to the tips.\n\nBelow 1 races out early and then dawdles over the fine twigs. Above 1 starts slowly near the trunk and rushes the twigs at the end. Most of a network IS twigs, so above 1 spends most of the animation on the big vessels."
+  },
+  {
+   "key": "anim_bend",
+   "label": "Bend as they grow",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    -20.0,
+    100.0
+   ],
+   "app7_label": "bend as they grow",
+   "tooltip": "How far a vessel is bent as it grows. Every vessel starts as a straight shoot carrying on from its parent, then swings into the angle it was solved at, so the growing edge of the network moves instead of appearing finished.\n\n0 is off, and with crowding also 0 the animation is exactly what this app drew before either setting existed. The finished network is the same whatever this is: only the way it gets there changes."
+  },
+  {
+   "key": "anim_settle",
+   "label": "Settling time",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.16,
+   "slider": [
+    0.0,
+    0.6
+   ],
+   "box": [
+    -10.0,
+    100.0
+   ],
+   "app7_label": "settling time",
+   "tooltip": "How long a vessel takes to swing into place, as a fraction of the whole growth. Small keeps the movement in a narrow band at the growing tips; large leaves whole limbs still settling while the network fills in around them.\n\nThis adds frames: the animation runs on past the last tip so everything has come to rest at the end.\n\nIt is NOT an off switch. At 0 a vessel snaps to its solved angle the instant it lands, but it still extends along its birth direction. Use bend for off."
+  },
+  {
+   "key": "anim_stiff",
+   "label": "Stiffness",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.2,
+    5.0
+   ],
+   "box": [
+    -50.0,
+    500.0
+   ],
+   "app7_label": "stiffness",
+   "tooltip": "Which vessels are free to BEND. A vessel resists by how much flow it carries, so the trunk never moves and the finest twigs swing the whole way.\n\nHigher is stiffer: only the very finest twigs move. Lower lets whole limbs swing. Crowding has its own version of this, called yield."
+  },
+  {
+   "key": "anim_overshoot",
+   "label": "Spring",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.7,
+   "slider": [
+    0.0,
+    3.0
+   ],
+   "box": [
+    -50.0,
+    500.0
+   ],
+   "app7_label": "spring",
+   "tooltip": "How far past its final angle a vessel swings before it comes back. 0 is a plain settle with no spring at all; higher overshoots further and rebounds.\n\nThis was fixed at 1.7 until you asked for it."
+  },
+  {
+   "key": "anim_crowd",
+   "label": "Crowding",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    3.0
+   ],
+   "box": [
+    -100.0,
+    1000.0
+   ],
+   "app7_label": "crowding",
+   "tooltip": "How hard a vessel is shoved aside by what grows up around it. This is a DIFFERENT motion from bend, not more of it: bend is each branch against its own parent and neighbours move independently, while crowding is a field, so neighbouring branches lean away from a busy region together. Correlated movement is what reads as pressure rather than as wobble.\n\n0 is off. Both this and bend can be on at once."
+  },
+  {
+   "key": "anim_crowd_when",
+   "label": "When",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "choice",
+   "default": "swell",
+   "choices": [
+    "swell",
+    "fade"
+   ],
+   "app7_label": "when",
+   "tooltip": "WHEN the shoving happens.\n\nSwell measures the crowding really present, so the push starts at nothing, grows as the region fills in, and is let go at the end. That is a branch being shoved by what arrives after it.\n\nFade is largest at the start and decays, so the network begins splayed and tightens, which is the same story backwards. It is here because it is a different look, not because it is right."
+  },
+  {
+   "key": "anim_crowd_release",
+   "label": "Release",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.45,
+   "slider": [
+    0.05,
+    1.0
+   ],
+   "box": [
+    -10.0,
+    100.0
+   ],
+   "app7_label": "release",
+   "tooltip": "For swell, the fraction of the run over which the shoving is let go. Small releases everything in a hurry at the end; large eases off over most of the animation.\n\nWhatever it is set to, the push reaches exactly zero on the last frame, so the finished network is still the one that was solved."
+  },
+  {
+   "key": "anim_crowd_reach",
+   "label": "Reach",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 6.0,
+   "slider": [
+    0.5,
+    15.0
+   ],
+   "box": [
+    0.0,
+    500.0
+   ],
+   "app7_label": "reach",
+   "tooltip": "How far crowding is felt, in terminal spacings. Small is local jostling between neighbouring twigs; large makes whole limbs lean apart."
+  },
+  {
+   "key": "anim_crowd_yield",
+   "label": "Yield",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.25,
+   "slider": [
+    0.0,
+    3.0
+   ],
+   "box": [
+    -50.0,
+    500.0
+   ],
+   "app7_label": "yield",
+   "tooltip": "Which vessels are shoved. Same thick-pushes-thin rule as stiffness, on its own dial: higher spares the big vessels and moves only twigs, 0 moves every size alike.\n\nBelow 0 inverts it and the trunk moves more than the twigs, which is wrong and worth seeing once."
+  },
+  {
+   "key": "anim_crowd_wall",
+   "label": "Edge pushes back",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 4.0,
+   "slider": [
+    0.0,
+    12.0
+   ],
+   "box": [
+    -200.0,
+    2000.0
+   ],
+   "app7_label": "edge pushes back",
+   "tooltip": "How hard the OUTSIDE of the shape crowds, so that branches are pushed away from the edge instead of through it.\n\nWithout this the density near the outline is all on one side, so the push points outward and vessels leave the shape and settle back in at the end. Measured on the lung at crowding 2: 8.2% of the drawn picture was outside the outline with no edge, 0.05% at 4, and it costs about 1% of the movement.\n\nBelow 0 the edge pulls outward instead."
+  },
+  {
+   "key": "anim_pass_even",
+   "label": "Pass pacing",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "choice",
+   "default": "paced by movement",
+   "choices": [
+    "paced by movement",
+    "one step per pass"
+   ],
+   "app7_label": "pass pacing",
+   "tooltip": "A single trunk does nearly all of its rearranging in the first few passes: measured on the lung, the first pass-to-pass change carries half of all the movement and the last ten carry under one percent. One step per pass therefore spends most of the animation holding still.\n\nPaced by how much moves spreads the frames along the total movement instead, so the speed on screen stays even. An artery and a vein need it much less, because the two trees keep renegotiating for the whole run."
+  },
+  {
+   "key": "anim_pass_ink",
+   "label": "Ink per path",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.1,
+   "slider": [
+    0.01,
+    1.0
+   ],
+   "box": [
+    0.0,
+    100.0
+   ],
+   "app7_label": "ink per path",
+   "tooltip": "How dark ONE path is drawn. Every terminal's route home is drawn as a single translucent line, so the thickness of a vessel is just how many routes run along it: nothing computes a width.\n\nThat means the contrast depends on the terminal count, though less sharply than it sounds: measured on the lung, 0.1 reads well at 400 paths and is still legible at 3,800. Much past that, come down."
+  },
+  {
+   "key": "anim_pass_width",
+   "label": "Path width, pt",
+   "section": "Animation",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.5,
+   "slider": [
+    0.1,
+    3.0
+   ],
+   "box": [
+    0.0,
+    500.0
+   ],
+   "units": "pt",
+   "app7_label": "path width",
+   "tooltip": "How wide one path is drawn, in points on the page, the same unit the network widths use."
+  },
+  {
+   "key": "anim_kind",
+   "label": "Format",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "choice",
+   "default": "PNG sequence",
+   "choices": [
+    "PNG sequence",
+    "Animated GIF"
+   ],
+   "app7_label": "format",
+   "tooltip": "PNG sequence writes one file per frame into a folder you choose, which is what LightWave and a video editor want.\n\nAnimated GIF writes one file that anything will play, at 256 colours. It gets very large above about 2000 px wide; use PNG frames up there.\n\nThe preview ignores this: it writes nothing either way."
+  },
+  {
+   "key": "anim_frames",
+   "label": "Frames",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 120,
+   "box": [
+    12,
+    1200
+   ],
+   "app7_label": "frames",
+   "tooltip": "How many frames the animation is made of, for the preview and for the export alike.\n\nBending or crowding adds a settling tail on top of this, so that the last tip has come to rest before the film ends. The line under these boxes says what the total comes to."
+  },
+  {
+   "key": "anim_px",
+   "label": "Width, px",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 1600,
+   "box": [
+    200,
+    8000
+   ],
+   "units": "px",
+   "app7_label": "width in pixels",
+   "tooltip": "How wide each exported frame is, in pixels. The height follows the page, as it does for every other export.\n\nThe PREVIEW is not drawn at this size. It picks its own width so that the whole animation fits in memory and can be replayed and scrubbed, which is why a preview is quicker than the export it stands for."
+  },
+  {
+   "key": "anim_fps",
+   "label": "Frames per second",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 24,
+   "box": [
+    1,
+    60
+   ],
+   "app7_label": "frames per second",
+   "tooltip": "Frames per second. It is written into a GIF, it sets how long a PNG sequence runs for in an editor, and it is the speed the preview window plays at.\n\nChanging it while a preview is on screen takes effect at once: it is the clock, not the animation, so nothing has to be rendered again."
+  },
+  {
+   "key": "anim_hold",
+   "label": "Hold at end, frames",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 24,
+   "box": [
+    0,
+    240
+   ],
+   "units": "frames",
+   "app7_label": "hold at end",
+   "tooltip": "Extra frames holding on the finished network at the end, so a loop pauses on the result instead of restarting the instant it arrives.\n\nA PNG sequence gets real duplicate frames, a GIF gets a longer last frame, and the preview simply holds its last one for as long."
+  },
+  {
+   "key": "anim_watch",
+   "label": "Watch while writing",
+   "section": "Animation",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "watch while writing",
+   "tooltip": "While an export is being written, put each frame in the preview window as it is made, so a long one can be judged without waiting for the file.\n\nThe growth animation hardly notices: the frame is drawn a second time at about a third the width, measured at 12 ms against the 200 ms a 1600 px frame costs to make, so about 2 percent on the export.\n\nSolver passes cost more, about a sixth, because a frame there is hundreds of thousands of separate paths and drawing them costs much the same at any size. Turn this off for a long one."
+  },
+  {
+   "key": "second_on",
+   "label": "Grow an interstitial network",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "on or off",
+   "default": false,
+   "app7_label": "Second network",
+   "tooltip": "Grow a SECOND network through the first, kept clear of it.\n\nBuilt for collagen fibres woven through a capillary bed. The same thing does bronchi through a lung's vasculature, or any two systems that share a space and must not share a point.\n\nThe first network is grown exactly as it would be on its own and is not disturbed by this. The second is then grown in what is left, so turning this on never changes the network you already have.\n\nCalled \"Second network\" in app 7 and in the notes."
+  },
+  {
+   "key": "second_amount",
+   "label": "Tips, \u00d7 the first network",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.1,
+    6.0
+   ],
+   "box": [
+    0.01,
+    100.0
+   ],
+   "app7_label": "amount, x the vessels",
+   "tooltip": "How much collagen there is COMPARED TO the vessels.\n\n1.0 gives the second network the same number of tips as the first, 0.5 half as many, 3.0 three times. It follows the terminals knob in the Density group, so lowering the vessel count for a more mature block carries the collagen down with it unless you raise this.\n\nIt is a count, not a bulk. The readout under these controls says what the bulk ratio actually came out as, because that is what the eye reads and it also depends on how thick each network is. Measured on Joe's block: 440 vessel tips at 18 mm with 1,500 collagen tips at 6 mm gave a bulk ratio of 0.30.\n\nIts own count also keeps the two apart for a reason worth knowing: both networks ask the shape for boundary points at their own spacing, and at exactly the SAME count they are handed identical points and share nodes."
+  },
+  {
+   "key": "second_price",
+   "label": "Avoid the first",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 6.0,
+   "slider": [
+    0.0,
+    15.0
+   ],
+   "box": [
+    0.0,
+    60.0
+   ],
+   "app7_label": "keep clear",
+   "tooltip": "How dearly the second network pays to travel near the first.\n\n0 ignores the first network completely and the two run straight through each other. Raising it pushes the second into the gaps.\n\nIt stops helping fairly early. Measured on a wound-healing volume, going from 6 to 10 moved almost nothing, because what is left by then is not travel at all: it is tips that were asked to sit inside a vessel. Clearance is the control for that, not this one."
+  },
+  {
+   "key": "second_clear",
+   "label": "Clearance",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    0.0,
+    6.0
+   ],
+   "box": [
+    0.0,
+    40.0
+   ],
+   "app7_label": "clearance",
+   "tooltip": "How much room to leave, in the second network's OWN widths.\n\nTwo tubes clear each other when their centrelines are further apart than the sum of their radii, so this is what turns 'kept away' into 'does not interpenetrate in the export'. It also decides which terminals are refused for sitting inside a vessel, which is the half that actually does the work.\n\nMeasured on Joe's wound-healing volume, tube vertices inside a vessel out of about 11,000: 380 with no avoidance, 62 with the price alone at any setting, 4 with the price and the clearance together."
+  },
+  {
+   "key": "second_net_kind",
+   "label": "Network",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Single trunk",
+   "choices": [
+    "Single trunk",
+    "Artery and vein"
+   ],
+   "app7_label": "network type",
+   "tooltip": "Single trunk grows the second network as one tree from one root, which is what it always was.\n\nArtery and vein grows it as two trees meeting at every terminal through a capillary, exactly as the first network does, with its own three colours and its own Capillaries box below. Two overlapping capillary beds are not anatomy, but they can stand for something that is: an exchange zone between blood vessels and lymphatics, for instance.\n\nIndependent of the first network's type: any of the four combinations works."
+  },
+  {
+   "key": "second_detail",
+   "label": "Path detail",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    1.0,
+    6.0
+   ],
+   "box": [
+    0.1,
+    99.0
+   ],
+   "app7_label": "detail ratio",
+   "tooltip": "How much finer the invisible routing lattice is than the tip spacing.\nBranches may only travel along that lattice, so this sets how much room a branch has to wander between one tip and the next.\nType into the box to go past the slider: it accepts up to 99, and the estimate under these controls tells you what it will cost before you commit.\n1.5 = branches run nearly straight and angular. 3 (default) = natural meander. 5+ = slightly smoother, and much slower: cost grows with the SQUARE of this number.\n\nBELOW 1 the lattice is COARSER than the tips, which is a look of its own rather than a finer or coarser version of the normal one. Tips that land on the same lattice point merge, so the inside of the shape thins to a few heavy limbs while the tips along the outline stay. With artery and vein nearly every lattice point becomes a capillary tip, a tree may not pass through the other tree's tips, and the two fence each other out of whole regions, leaving parts of the shape empty. The lower, the emptier. Most worth trying on a single trunk.\nThe slider stops at 1: TYPE into the box to go lower, down to 0.1. At a few dozen terminals artery and vein can fail down there, and says so.\nFor a sparser network of the NORMAL look, lower the terminals instead."
+  },
+  {
+   "key": "second_guide",
+   "label": "Follow the draft",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "on or off",
+   "default": true,
+   "app7_label": "follow the draft",
+   "tooltip": "Start the final render from the layout the draft found, instead of letting it discover a different one.\n\nEvery edge of the finer graph looks for the nearest vessel of the draft, and if it finds one carrying a real share of the flow it begins already believing that traffic runs there. It is a starting point, not a constraint: every pass is free to renegotiate it, which is the only kind of rule this solver does not eventually undo.\n\nMeasured, the big vessels of a dense render sit 0.13 draft tip spacings from the draft's with this on, against 0.25 to 0.35 with it off. Costs no extra time.\n\nOFF, and disabled, in artery and vein mode. Measured, it does not work there and at high density it makes things worse: big vessel drift went from 1.24 draft tip spacings unguided to 2.25 guided. Two trees competing for the same ground have many near-equal arrangements, and biasing the start just tips the competition into a different one.\n\nDisabled, too, while Grow in rounds is ticked: a grown draft's vessels are where its own rounds put them, so there is no layout for a final to follow.\n\nWhat it cannot do is make a 450-tip draft LOOK like a 45,000-tip render. The dense one has three more generations of vessel below the draft's finest, so its middle sizes sit lower in the range and read as thinner. The draft previews the layout, not the weight."
+  },
+  {
+   "key": "second_point_pattern",
+   "label": "Point pattern",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Hexagonal",
+   "choices": [
+    "Hexagonal",
+    "Square",
+    "Dart throwing"
+   ],
+   "app7_label": "point pattern",
+   "tooltip": "The arrangement the points sit on, which decides the directions a branch is allowed to travel.\nHexagonal gives sixfold combs, like a fern or a feather. Square gives right angles, like weaving or hatching.\nOnly matters when jitter is low; at 0.33 the lattice is invisible either way.\n\nDart throwing is the original scatterer, and it is a different thing rather than a third lattice. It flings a point down at random, and if it lands too close to one already placed it is thrown away and tried again, so there is a GUARANTEED minimum gap. Measured, it never puts two points closer than 1.00 spacings; a hexagonal lattice jittered by 0.33 sometimes puts them at 0.49, so the lattice occasionally clumps in a way this never does.\n\nIt costs about 9x the time: measured on the lung, 7.1 seconds against 62.3 at 20,000 tips. Point jitter greys out when it is chosen, because there is no lattice to nudge the points off."
+  },
+  {
+   "key": "second_jitter",
+   "label": "Jitter",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.33,
+   "slider": [
+    0.0,
+    0.5
+   ],
+   "box": [
+    0.0,
+    1.5
+   ],
+   "app7_label": "point jitter",
+   "tooltip": "How far each point is nudged off its lattice position.\n0.33 (default) looks completely scattered and organic.\n0 leaves the lattice perfectly regular, and the branches inherit its symmetry: measured direction bias rises from 1.8x to about 6x, which is the fern or weave look.\nAnything between slides smoothly from one to the other."
+  },
+  {
+   "key": "second_bundle",
+   "label": "Twig branching",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.97,
+   "slider": [
+    0.5,
+    1.0
+   ],
+   "box": [
+    0.3,
+    2.0
+   ],
+   "app7_label": "twig branchiness",
+   "tooltip": "How freely the SMALLEST vessels branch.\n1.0 = every twig keeps its own channel: the river-delta / fan look. 0.67 = Murray's law, the vascular look. Lower = twigs merge early into fewer, heavier lines.\n\nThe box goes to 2, but the real ceiling is 1 PLUS trunk dominance: past that the solver clips it and nothing more changes. Measured at trunk dominance 0.45, values up to 1.6 still did something and 1.6 and 3.0 were identical. At trunk dominance 0, anything at or above 1.0 is identical."
+  },
+  {
+   "key": "second_trunk",
+   "label": "Trunk dominance",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.05,
+   "slider": [
+    0.0,
+    0.7
+   ],
+   "box": [
+    0.0,
+    0.95
+   ],
+   "app7_label": "trunk dominance",
+   "tooltip": "How much of that branching freedom the THICK vessels lose.\n0 = all sizes behave alike. Higher = big vessels merge harder than small ones, so flow gathers into dominant trunks while the periphery stays feathery."
+  },
+  {
+   "key": "second_join_strength",
+   "label": "Hierarchy (0 = off)",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    6.0
+   ],
+   "app7_label": "hierarchy (0 = off)",
+   "tooltip": "Blend between the two looks: 0 = twigs may sprout anywhere, including straight off a trunk. Higher = a branch may only join a vessel of comparable size, so twigs must gather into a limb before meeting a main. 1.6 is full strength."
+  },
+  {
+   "key": "second_join_ratio",
+   "label": "Smallest side branch, 1 in",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 8.0,
+   "slider": [
+    4.0,
+    60.0
+   ],
+   "box": [
+    1.5,
+    2000.0
+   ],
+   "units": "1 in",
+   "app7_label": "hierarchy limit",
+   "tooltip": "The size threshold the rule uses, in FLOW. 8 means a branch must carry at least one eighth of the vessel it joins.\nFlow 8 is a 2x radius ratio, 27 is 3x, 64 is 4x. Lower = stricter. Only has an effect when hierarchy is above 0."
+  },
+  {
+   "key": "second_noise_amp",
+   "label": "Wander",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.9,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    6.0
+   ],
+   "app7_label": "wander",
+   "tooltip": "How much branches meander.\n0 = shortest paths, which run straight at the root and read as a fan. 1 = organic wander. 2 = restless and curly."
+  },
+  {
+   "key": "second_straighten",
+   "label": "Straighten big vessels",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    3.0
+   ],
+   "box": [
+    0.0,
+    20.0
+   ],
+   "app7_label": "straighten big",
+   "tooltip": "Fractal wiggle. 0 leaves every vessel as wiggly as every other, which is what versions up to now did and what makes a dense render look uniformly restless.\n\nAbove 0 each vessel is pulled onto its OWN course, ignoring the side branches hanging off it, by an amount that rises with its size. A trunk then runs nearly straight through its own forks while the twigs keep wandering, the way a real artery does against its capillaries.\n\nMeasured turning per unit length against the thinnest vessels: off it runs 1.00, 1.40, 0.92, 0.86, 0.24 from twig to trunk, which is flat and worst in the middle. At 1.0 it runs 1.00, 0.73, 0.43, 0.25, 0.14, so every doubling of radius roughly halves the wiggle.\n\nThere is no ceiling at 1. Above it the per-step strength is held and the number of passes grows, so the big vessels keep straightening while the taper holds and the twigs still never move. Measured at 4.0 the bands run 1.00, 0.53, 0.27, 0.23, 0.22, and nothing leaves the shape.\n\n`wander` still sets how much anything wiggles at all. This sets how that is shared out by size."
+  },
+  {
+   "key": "second_murray",
+   "label": "Even thickness",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 14.0,
+   "slider": [
+    3.0,
+    30.0
+   ],
+   "box": [
+    1.5,
+    200.0
+   ],
+   "app7_label": "uniform thickness",
+   "tooltip": "How UNIFORM the second network's thickness is.\n\nThis is Murray's exponent, and the whole taper hangs off it. 3 is a blood vessel, thick at the trunk and fine at the tips. High values flatten that towards a constant-diameter fibre, which is what collagen looks like: 14 is nearly uniform, 30 is indistinguishable from uniform.\n\nLeave it near 3 if the second network is another vascular tree, or a bronchial one."
+  },
+  {
+   "key": "second_flow_var",
+   "label": "Lopsided forks",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    6.0
+   ],
+   "app7_label": "uneven demand",
+   "tooltip": "How UNEVENLY the tissue draws blood. 0 gives every terminal the same appetite, which is what every version until now did and is bit-identical to it.\n\nWhat it buys is BRANCH ASYMMETRY. A network whose sinks all draw the same amount branches evenly, two similar children at every fork, and that evenness is the main thing that reads as computer-generated. Give the terminals different appetites and the forks go lopsided on their own: one dominant axis shedding side branches, which is what a real tree does.\n\nMeasured on the lung, the median ratio of the two children's flows at a fork:\n    0.0    0.400      forks under 0.15:  21%\n    0.8    0.269                         28%\n    1.6    0.137                         51%\n\nThe number is the spread (log-normal sigma). The total flow is held at exactly what it was, so the trunk does not change size as you raise this. Above about 2 the spread gets extreme and a few terminals take most of the blood.\n\nIt goes into the cost function, not on top of it, so every pass renegotiates the layout around it and the result is a network the solver believes in rather than one bent afterwards."
+  },
+  {
+   "key": "second_stem_len",
+   "label": "Trunk length",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.05,
+   "slider": [
+    0.0,
+    0.5
+   ],
+   "box": [
+    0.0,
+    1.5
+   ],
+   "app7_label": "length",
+   "tooltip": "How far the trunk runs from the root before anything may branch off it, as a fraction of the shape's width. Also set by dragging on the canvas."
+  },
+  {
+   "key": "second_stem_wiggle",
+   "label": "Trunk wiggle, degrees",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 40.0,
+   "slider": [
+    0.0,
+    80.0
+   ],
+   "box": [
+    0.0,
+    180.0
+   ],
+   "units": "degrees",
+   "app7_label": "wiggle",
+   "tooltip": "How much the trunk bows on its way in, in degrees. 0 is a ruler line, 40 reads as natural, 70+ looks gnarled."
+  },
+  {
+   "key": "second_stem_bare",
+   "label": "Bare trunk",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.3,
+   "slider": [
+    0.0,
+    0.8
+   ],
+   "box": [
+    0.0,
+    0.98
+   ],
+   "app7_label": "bare fraction",
+   "tooltip": "The fraction of the trunk nearest the root that is kept completely bare. Nothing may attach there at all, so the trunk emerges cleanly the way a real bronchus does."
+  },
+  {
+   "key": "second_stem_join_penalty",
+   "label": "Fewer branches on trunk",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    1.0,
+    6.0
+   ],
+   "box": [
+    1.0,
+    50.0
+   ],
+   "app7_label": "entry toll",
+   "tooltip": "Extra cost charged for joining the trunk along its length. A thick limb spreads the toll over lots of flow and can pay it; a single twig cannot. Raise it for a barer trunk."
+  },
+  {
+   "key": "second_cap_join",
+   "label": "Join style",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Smoothed",
+   "choices": [
+    "Smoothed",
+    "Averaged",
+    "Link",
+    "Bed"
+   ],
+   "app7_label": "join style",
+   "tooltip": "How the artery is joined to the vein at a terminal.\n\nSmoothed: the two tips become one point and the vessels around it are relaxed, so the artery runs into the vein without a corner. This is the one to use.\nAveraged: the same merge, with no relaxing.\nLink: the two tips stay separate and one capillary is drawn between them.\nBed: a rounded arcade of several capillaries."
+  },
+  {
+   "key": "second_lobule_gap",
+   "label": "Capillary bed size",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.72,
+   "slider": [
+    0.3,
+    1.2
+   ],
+   "box": [
+    0.1,
+    2.0
+   ],
+   "app7_label": "terminal size",
+   "tooltip": "How far apart the arterial tip and the venous tip of one terminal sit, as a fraction of the spacing between terminals. This is the size of a capillary bed, and it is the real control over how much the two trees appear to interleave."
+  },
+  {
+   "key": "second_cap_repel",
+   "label": "Keep the trees apart",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 3.0,
+   "slider": [
+    0.0,
+    8.0
+   ],
+   "box": [
+    0.0,
+    20.0
+   ],
+   "app7_label": "avoidance",
+   "tooltip": "How hard each tree avoids the other's channels. 0 lets them overlap and the picture turns to hash. 3 gives a clear interdigitation."
+  },
+  {
+   "key": "second_tip_toll",
+   "label": "Route around tips",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 6.0,
+   "slider": [
+    1.0,
+    12.0
+   ],
+   "box": [
+    1.0,
+    50.0
+   ],
+   "app7_label": "terminal toll",
+   "tooltip": "The toll a path pays for touching a terminal. A path that ENDS at one pays it once; a path that passes THROUGH pays it twice, so passing through is always the more expensive thing to do and the solver routes around instead. This is what stops a capillary joining the middle of a trunk. At 1 it is off, and only 18% of terminals end up being true dead ends instead of 91%."
+  },
+  {
+   "key": "second_smooth_strength",
+   "label": "Smooth strength",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.45,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    4.0
+   ],
+   "app7_label": "smooth strength",
+   "tooltip": "Smoothing strength, as in LightWave Modeler's Smooth: each point moves this fraction of the way toward the average of the points it is joined to.\n\nThe box goes to 4 if you want to play. Past 1 a point does not stop at the average, it shoots past it, and with more than one pass that oscillates and can tear the geometry. It is there to experiment with, not because it is sensible."
+  },
+  {
+   "key": "second_smooth_iters",
+   "label": "Smooth passes",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 12,
+   "slider": [
+    0.0,
+    40.0
+   ],
+   "box": [
+    0.0,
+    200.0
+   ],
+   "app7_label": "smooth passes",
+   "tooltip": "How many times the smoothing is repeated."
+  },
+  {
+   "key": "second_smooth_rings",
+   "label": "Smooth spread",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 2,
+   "slider": [
+    1.0,
+    6.0
+   ],
+   "box": [
+    1.0,
+    20.0
+   ],
+   "app7_label": "smooth spread",
+   "tooltip": "How far out from each join the smoothing reaches, in vessel segments. The strength tapers to nothing at the last one, so there is no seam where the smoothing stops. Higher smooths more and shrinks more: at 2 the network loses about 11% of its total vessel length, at 8 about 15%."
+  },
+  {
+   "key": "second_seed",
+   "label": "Variation",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 7,
+   "box": [
+    0,
+    999999
+   ],
+   "app7_label": "variation",
+   "tooltip": "Changes every point and inlet: a completely different network in the same style. Deterministic, so a number you like can be written down and returned to."
+  },
+  {
+   "key": "second_noise_seed",
+   "label": "Meander number",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 12,
+   "box": [
+    0,
+    999999
+   ],
+   "app7_label": "meander",
+   "tooltip": "Keeps the layout but re-routes the meander: a family resemblance rather than a new network."
+  },
+  {
+   "key": "second_trunk_pt",
+   "label": "Trunk width, pt",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 1.1,
+   "slider": [
+    1.0,
+    16.0
+   ],
+   "box": [
+    0.05,
+    80.0
+   ],
+   "units": "pt",
+   "app7_label": "trunk width",
+   "tooltip": "Drawn width of the thickest vessel, in points. A point is measured as it is in the PNG export, which draws the view 8 inches across, so the SVG export draws the same width.\n\nWhile trunk exclusion zone is above 0 this also sizes the zone, so changing it grows the network again."
+  },
+  {
+   "key": "second_tip_pt",
+   "label": "Tip width, pt",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 0.825,
+   "slider": [
+    0.05,
+    1.5
+   ],
+   "box": [
+    0.01,
+    20.0
+   ],
+   "units": "pt",
+   "app7_label": "tip width",
+   "tooltip": "Drawn width of the finest twig, in points.\n\nWhile trunk exclusion zone is above 0 this also sizes the zone near the top of the trunk, where the trunk tapers toward it, so changing it grows the network again."
+  },
+  {
+   "key": "second_trunk_zone",
+   "label": "Trunk exclusion zone",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    2.0
+   ],
+   "box": [
+    0.0,
+    10.0
+   ],
+   "app7_label": "trunk exclusion zone",
+   "tooltip": "Keeps branches and tips out of the TRUNK, from its base to the top of its handle on the canvas (Trunk length, in Branches). In trunk widths: 0 is off, 1 keeps them out of the width the trunk is drawn at, 2 out of twice that.\n\nTwo things happen while the network grows. Travel inside the zone costs more, so twigs stop running along beside the trunk, and tips that would sit inside the zone are dropped, because a tip is a place the network must reach and no price talks it out of going there. Branches still leave the trunk; they cross the zone on the way out.\n\nThe zone is sized by trunk width and tip width, so while it is on, those two and padding grow the network again instead of only redrawing it.\n\nIn 3D the network is the same one, so the zone carries into the mesh. The TUBES take their thickness from trunk radius in 3D export, though, and can still overlap if that is set wider than the width the zone was grown for."
+  },
+  {
+   "key": "second_color_mode",
+   "label": "Colour",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "choice",
+   "default": "Solid",
+   "choices": [
+    "Solid",
+    "Thickness",
+    "Depth"
+   ],
+   "app7_label": "colour",
+   "tooltip": "Solid draws the whole second network in one colour, which the chip beside it sets. Thickness and Depth shade it by vessel thickness or by distance travelled from its own root, using the colour map below."
+  },
+  {
+   "key": "second_cap_blend_span",
+   "label": "Fade to capillary",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.0,
+   "slider": [
+    0.0,
+    12.0
+   ],
+   "box": [
+    0.0,
+    60.0
+   ],
+   "app7_label": "fade to capillary",
+   "tooltip": "Fade the artery and vein colours into the capillary colour as the vessels get fine, so a trunk leaves deep red and arrives at the bed pink.\n\nThe number is where the fade starts, in capillary radii. 0 is off and every vessel keeps its flat colour. 5 means a vessel five times a capillary's radius is still fully red, and everything thinner slides toward the capillary colour. Larger fades over a wider range of sizes.\n\nIt used to fade by distance from a join instead of by size, which only ever touched the one or two thinnest segments beside each join and was invisible at any sensible zoom.\n\nIt also sets where the \"side_fade\" weight map in 3D export starts to fall."
+  },
+  {
+   "key": "second_cmap",
+   "label": "Colour map",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "choice",
+   "default": "viridis",
+   "choices": [
+    "inferno",
+    "viridis",
+    "plasma",
+    "magma",
+    "cividis",
+    "coolwarm",
+    "Reds",
+    "Blues",
+    "gray",
+    "gray_r"
+   ],
+   "app7_label": "colour map",
+   "tooltip": "Palette for the shading."
+  },
+  {
+   "key": "second_meander",
+   "label": "Amount",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 1.0,
+   "slider": [
+    1.0,
+    1.6
+   ],
+   "box": [
+    1.0,
+    3.0
+   ],
+   "app7_label": "amount",
+   "tooltip": "Make the vessels WANDER instead of running straight between their junctions, the way a capillary or a marsh creek does.\n\nThe number is SINUOSITY: the vessel's length divided by the straight-line distance between its two ends. 1.00 is off and returns exactly the network the solver produced. Real vessels run about 1.1 in quiet tissue and 1.2 to 1.5 in a healing wound; tumour vasculature goes higher still.\n\nEvery vessel is given the same sinuosity whatever its size, so this sets HOW MUCH they wander and `scale by` sets how big the wandering is. Above about 1.3 the finest vessels have too few vertices to bend smoothly and start to look angular.\n\nIt runs after the solve and changes no topology, so nothing re-grows when you move it."
+  },
+  {
+   "key": "second_meander_scale",
+   "label": "Scale by",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "choice",
+   "default": "Radius",
+   "choices": [
+    "Radius",
+    "Length"
+   ],
+   "app7_label": "scale by",
+   "tooltip": "What decides the SIZE of the wandering.\n\nRadius: the wavelength is proportional to the vessel's own radius, so a thick vessel gets a few long slow bends and a twig gets short tight ones. This is the one to use on a capillary bed. Measured there, wiggle size against radius correlates +0.72 with this and -0.10 with Length.\n\nLength: every vessel gets the same NUMBER of bends over its own length. On a single trunk the two look nearly identical, because a tree's vessel length already tracks its radius at +0.80. In a capillary bed the same figure is +0.03, so Length makes every vessel wiggle at the same size there."
+  },
+  {
+   "key": "second_meander_bends",
+   "label": "Bends per vessel",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 2.0,
+   "slider": [
+    0.5,
+    8.0
+   ],
+   "box": [
+    0.25,
+    40.0
+   ],
+   "app7_label": "bends per vessel",
+   "tooltip": "Length mode only. How many bends a vessel gets over its whole length, whatever its size. 1.5 to 2.5 reads as a river; above about 6 it stops being a meander and becomes crinkle."
+  },
+  {
+   "key": "second_meander_wavelength",
+   "label": "Trunk wavelength",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.35,
+   "slider": [
+    0.05,
+    1.0
+   ],
+   "box": [
+    0.01,
+    4.0
+   ],
+   "app7_label": "trunk wavelength",
+   "tooltip": "Radius mode only. The wavelength of the THICKEST vessel's meander, as a fraction of the whole shape. Every thinner vessel gets a proportionally shorter one.\n\nA vessel is never given a bend longer than itself: a short twig whose radius asks for a long wavelength would otherwise be bent into a loop several times its own length and drawn as a long straight line across the picture."
+  },
+  {
+   "key": "second_m_trunk_mm",
+   "label": "Trunk radius, mm",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 2.3,
+   "slider": [
+    0.5,
+    60.0
+   ],
+   "box": [
+    0.0,
+    1000.0
+   ],
+   "units": "mm",
+   "app7_label": "trunk radius, mm",
+   "tooltip": "Radius of the thickest vessel, in millimetres. This is the 3D twin of the drawn trunk width, and it uses the same law, so the object matches the picture you already tuned by eye."
+  },
+  {
+   "key": "second_m_tip_mm",
+   "label": "Tip radius, mm",
+   "section": "Interstitial network",
+   "under_more": false,
+   "kind": "number",
+   "default": 2.0,
+   "slider": [
+    0.05,
+    10.0
+   ],
+   "box": [
+    0.0,
+    1000.0
+   ],
+   "units": "mm",
+   "app7_label": "tip radius, mm",
+   "tooltip": "Radius of the second network's thinnest tubes, in millimetres, on the same scale as the first network's radii in 3D export.\n\nIt feeds the clearance as well as the export, so a thicker fibre is automatically given more room to pass. That is why changing it grows the second network again, where the trunk radius does not."
+  },
+  {
+   "key": "second_m_tip_taper",
+   "label": "Tip narrowing",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "number",
+   "default": 0.35,
+   "slider": [
+    0.0,
+    1.0
+   ],
+   "box": [
+    0.0,
+    1.0
+   ],
+   "app7_label": "tip narrowing",
+   "tooltip": "Narrow each terminal tip to this fraction of its radius. 0 leaves the tip full width, 0.5 halves it. It is what stops a twig ending in a blunt dome."
+  },
+  {
+   "key": "second_m_sides_trunk",
+   "label": "Sides at the trunk",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 8,
+   "box": [
+    1,
+    64
+   ],
+   "app7_label": "sides at the trunk",
+   "tooltip": "Polygons around the thickest vessel. 12 is round enough under subdivision; 20 and up only matters if you plan to look down the barrel of the trunk."
+  },
+  {
+   "key": "second_m_sides_tip",
+   "label": "Sides at the tip",
+   "section": "Interstitial network",
+   "under_more": true,
+   "kind": "whole number",
+   "default": 4,
+   "box": [
+    1,
+    32
+   ],
+   "app7_label": "sides at the tip",
+   "tooltip": "Polygons around the finest twig. Every vessel in between is interpolated between this and the trunk, so capillaries stay cheap while the trunk stays round. 4 is enough for something a millimetre across.\n\nBelow 3 a vessel stops being a tube:\n\n2 gives a RIBBON, one flat strip of quads across the vessel's own width. No inside, so the surfaces come out double sided.\n\n1 gives a POLYLINE, a chain of two-point polygons down the centre, which LightWave draws as an edge. It carries no width of its own: edge width in LightWave is set per OBJECT, so every two-point polygon in the file shares one. That is the whole reason everything else here is built as tubes.\n\nSet the tip to 1 and the trunk to 12 and the finest vessels cost one point each while the big ones stay round. On the test circle that took 5,758 points down to 2,706, and neither end is capped, because there is nothing to close.\n\nOne oddity to know: at 3 and above the count is forced EVEN, so asking for 3 gives you 4. That is left over from the all-quad junction work, which was rejected."
+  }
+ ]
+}

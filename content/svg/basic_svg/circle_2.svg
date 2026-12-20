@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="circle_x5F_2" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1000 1000">
+  <!-- Generator: Adobe Illustrator 30.8.1, SVG Export Plug-In . SVG Version: 2.1.4 Build 1)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #d3ddd0;
+      }
+
+      .st1 {
+        fill: #00aeef;
+      }
+    </style>
+  </defs>
+  <circle class="st0" cx="500" cy="500" r="400"/>
+  <circle class="st1" cx="500" cy="500" r="200"/>
+</svg>

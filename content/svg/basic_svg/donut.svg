@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="donut" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1000 1000">
+  <!-- Generator: Adobe Illustrator 30.8.1, SVG Export Plug-In . SVG Version: 2.1.4 Build 1)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #d3ddd0;
+      }
+    </style>
+  </defs>
+  <path class="st0" d="M900,500c0,220.91-179.09,400-400,400S100,720.91,100,500,279.09,100,500,100s400,179.09,400,400ZM500,300c-110.46,0-200,89.54-200,200s89.54,200,200,200,200-89.54,200-200-89.54-200-200-200Z"/>
+</svg>

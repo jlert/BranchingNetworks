@@ -1,0 +1,10 @@
+# What Branching Networks needs.  Install with: pip3 install -r requirements.txt
+# These are the versions it is made and tested with.
+numpy>=1.26
+scipy>=1.13
+matplotlib>=3.9
+Pillow>=10.3
+PyQt6>=6.9
+
+# Not a Python package: reading SVG shapes needs rsvg-convert.
+#   brew install librsvg
