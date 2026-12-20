@@ -796,14 +796,9 @@ def _render_colour(src, keep, px_width, out_png):
     `none` otherwise. An object with a colour of its own ignores that,
     so a file where every object has one renders exactly as before.
     """
-    import shutil
-    import subprocess
     import tempfile
 
-    exe = shutil.which("rsvg-convert")
-    if exe is None:
-        raise RuntimeError(
-            "rsvg-convert not found. Install it with:  brew install librsvg")
+    from netgrow import render_svg
 
     def css(m):
         return (f"{m.group(1)}:"
@@ -822,8 +817,7 @@ def _render_colour(src, keep, px_width, out_png):
     with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as fh:
         fh.write(out)
         tmp = fh.name
-    subprocess.run([exe, "-w", str(int(px_width)), "-b", "white",
-                    "-o", str(out_png), tmp], check=True)
+    render_svg(tmp, out_png, px_width)
     os.unlink(tmp)
     return out_png
 

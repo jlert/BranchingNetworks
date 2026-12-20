@@ -6,5 +6,6 @@ matplotlib>=3.9
 Pillow>=10.3
 PyQt6>=6.9
 
-# Not a Python package: reading SVG shapes needs rsvg-convert.
-#   brew install librsvg
+# Optional, not a Python package: rsvg-convert (brew install librsvg).
+# When it is installed the app reads SVG shapes with it, clipping masks
+# included; without it the app uses Qt's own SVG reader.

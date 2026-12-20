@@ -14,12 +14,18 @@ through here instead and neither can break them again.
     dom = ng.MaskDomain(content("svg/lung_01_mask.png"))
 """
 import os
+import sys
 from pathlib import Path
 
 # This file sits beside the engine in python_code/, which is one level
 # down from the project folder. If the code ever moves again, this is the
 # one line to change, and it is the only one.
 ROOT = Path(__file__).resolve().parent.parent
+# Inside the Mac app PyInstaller builds (the app folder's packaging/),
+# the code and the content/ and docs/ folders all sit in one folder of the
+# app's own. Never true here.
+if getattr(sys, "frozen", False):
+    ROOT = Path(sys._MEIPASS)
 
 # In the app folder (made by make_app_folder.py) the data is in
 # content/ and docs/, beside src/.

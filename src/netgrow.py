@@ -358,24 +358,65 @@ class BallDomain:
                    "zorder": 0, **kw})
 
 
+def render_svg(svg_file, out_png, px_width):
+    """Draw an SVG file into a PNG `px_width` pixels across, on white.
+
+    With rsvg-convert (brew install librsvg) when it is installed, exactly
+    as every network grown here before 20 December 2026 was read, so
+    nothing changes where it is. Without it, with Qt's own SVG renderer,
+    which comes with PyQt6: the downloadable Mac app has no Homebrew, and
+    neither do most people. Measured on every shape that ships with the
+    app, the two agree to within a pixel's antialiasing on the edge
+    (`archive/demos_and_measurements/svg_reader/`).
+    """
+    import shutil
+    import subprocess
+
+    exe = shutil.which("rsvg-convert")
+    if exe is not None:
+        subprocess.run([exe, "-w", str(int(px_width)), "-b", "white",
+                        "-o", str(out_png), str(svg_file)], check=True)
+        return out_png
+    try:
+        from PyQt6.QtCore import QRectF
+        from PyQt6.QtGui import QColor, QGuiApplication, QImage, QPainter
+        from PyQt6.QtSvg import QSvgRenderer
+    except ImportError:
+        raise RuntimeError(
+            "No way to read an SVG here: install PyQt6 (pip3 install "
+            "PyQt6), or rsvg-convert (brew install librsvg).")
+    if QGuiApplication.instance() is None:   # a script with no window
+        render_svg._app = QGuiApplication(["netgrow", "-platform",
+                                           "offscreen"])
+    r = QSvgRenderer(str(svg_file))
+    if not r.isValid():
+        raise RuntimeError(f"Could not read the SVG {svg_file}")
+    vb = r.viewBoxF()
+    if vb.width() <= 0 or vb.height() <= 0:
+        s = r.defaultSize()
+        vb = QRectF(0, 0, s.width(), s.height())
+    w = int(px_width)
+    h = max(int(round(w * vb.height() / vb.width())), 1)   # as rsvg -w
+    img = QImage(w, h, QImage.Format.Format_RGB32)
+    img.fill(QColor("white"))
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    r.render(p, QRectF(0, 0, w, h))
+    p.end()
+    if not img.save(str(out_png), "PNG"):
+        raise RuntimeError(f"Could not write {out_png}")
+    return out_png
+
+
 def svg_to_mask_png(svg_path, out_png, px_width=1600):
     """Rasterize an Illustrator SVG outline into a filled black-on-white
     mask. Illustrator exports shapes as unfilled strokes, so the fill and
-    stroke are overridden before rendering. Needs rsvg-convert
-    (brew install librsvg).
+    stroke are overridden before rendering. Rendered by `render_svg`.
     """
     import os
     import re
-    import shutil
-    import subprocess
     import tempfile
 
-    exe = shutil.which("rsvg-convert")
-    if exe is None:
-        raise RuntimeError(
-            "rsvg-convert not found. Install it with:  brew install librsvg\n"
-            "Or export your shape from Illustrator as a filled black PNG "
-            "and use MaskDomain on that instead.")
     from PIL import Image
 
     src = open(svg_path).read()
@@ -411,8 +452,7 @@ def svg_to_mask_png(svg_path, out_png, px_width=1600):
         fh.write(src)
         tmp = fh.name
     try:
-        subprocess.run([exe, "-w", str(int(px_width)), "-b", "white",
-                        "-o", str(out_png), tmp], check=True)
+        render_svg(tmp, out_png, px_width)
     finally:
         os.unlink(tmp)       # it was left in the system temp on every load
     return out_png
