@@ -25,9 +25,18 @@ pip3 install -r requirements.txt
 python3 branching_networks.py
 ```
 
-The "?" on each section of the panel explains it. `docs/SETTINGS.md` lists every setting.
+The "?" on each section of the panel explains it, with a link to that section of the control atlas: pictures of every control at three settings. Help > Control Atlas opens the whole atlas. `docs/SETTINGS.md` lists every setting.
 
 A Mac app you can double-click, with no Python needed, is being prepared.
+
+## Your files
+
+The app's own shapes and sample presets are in `content/` and are only read. What you make goes in a folder of yours, so a new version of the app leaves it alone:
+
+- your settings and the presets you save: `~/Library/Application Support/Branching Networks`
+- pictures and 3D files: wherever you save them. The first export of one of the app's own shapes offers your Pictures folder.
+
+Load preset opens on the sample presets until you have saved one of your own. A preset remembers its shape, so keep your own shapes where they are, or the app will ask you to find them.
 
 ## Without the window
 
@@ -48,7 +57,7 @@ Points are scattered through the shape and joined to their neighbours. Every tip
 - `branching_networks.py` starts the app.
 - `src/` is the code. `netgrow_app8.py` is the window, `netgrow.py` grows a single tree, `netgrow_cap2.py` arteries and veins, `netgrow_mesh.py` makes the 3D tubes.
 - `content/` holds the shapes (`svg/`), test meshes (`meshes/`) and sample presets (`presets/`).
-- `docs/` has the list of settings.
+- `docs/` has the list of settings and the control atlas (`docs/slider_atlas/index.html`, one page with every picture in it).
 - `tests/smoke_app8.py` tests the whole app with no window.
 
 ## Licence

@@ -2,7 +2,7 @@
  "app": "netgrow_app7",
  "format": 1,
  "saved": "2026-09-21 17:55",
- "shape": "/Users/josephlertola/Projects/branching_networks/branching_networks_content/svg/lung_01.svg",
+ "shape": "svg/lung_01.svg",
  "params": {
   "terminals": 4500,
   "draft_terminals": 450,
@@ -172,7 +172,7 @@
   "second_name": "collagen"
  },
  "roots": {
-  "/Users/josephlertola/Projects/branching_networks/branching_networks_content/svg/lung_01.svg": [
+  "svg/lung_01.svg": [
    -0.3,
    -0.1,
    0.9578262852211514,
@@ -181,7 +181,7 @@
   ]
  },
  "roots_v": {
-  "/Users/josephlertola/Projects/branching_networks/branching_networks_content/svg/lung_01.svg": [
+  "svg/lung_01.svg": [
    -0.08687500000000004,
    1.19,
    0.08507630674992656,

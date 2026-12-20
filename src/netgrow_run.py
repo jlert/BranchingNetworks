@@ -2,8 +2,11 @@
 
 For scripts, batches and AI assistants (request 51). It runs app 8
 itself, offscreen, so the picture is exactly what the app would draw:
-the same controls, both networks, the same colours. Your own settings
-file is never touched; the run uses a scratch copy.
+the same controls, both networks, the same colours. Each run starts from
+fresh settings, as the app does the first time it is opened, so the same
+preset grows the same network whatever you last had open; --settings FILE
+starts from a copy of that file instead. Your own settings file is never
+touched.
 
     python3 python_code/netgrow_run.py PRESET --png out.png
     python3 python_code/netgrow_run.py PRESET --png out.png --final --width 3000
@@ -95,6 +98,9 @@ def main():
     ap.add_argument("--list", action="store_true",
                     help="print the preset's control keys and values")
     ap.add_argument("--save-preset", help="also write the preset as used")
+    ap.add_argument("--settings", metavar="FILE",
+                    help="start from a copy of this settings file instead "
+                         "of fresh ones (the file itself is never written)")
     ap.add_argument("--timeout", type=float, default=1800,
                     help="seconds to wait for a grow (default 1800)")
     a = ap.parse_args()
@@ -124,11 +130,15 @@ def main():
         except ValueError as exc:
             sys.exit(f"{k}: {exc}")
 
+    # Fresh settings, as the app has the first time it is opened, unless
+    # --settings names a file to start from. Until 20 December 2026 every
+    # run started from a copy of Joe's own settings, so a lung preset grew
+    # one network when the lung was the last shape he had open and another
+    # when it was not.
     scratch = Path(tempfile.mkdtemp(prefix="netgrow_run_"))
-    mine = Path.home() / ".branching_networks" / "settings_v8.json"
     settings = scratch / "settings.json"
-    if mine.exists():
-        shutil.copy(mine, settings)
+    if a.settings:
+        shutil.copy(a.settings, settings)
     else:
         settings.write_text("{}")
     os.environ["NETGROW_SETTINGS"] = str(settings)

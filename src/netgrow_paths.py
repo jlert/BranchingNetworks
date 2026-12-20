@@ -13,6 +13,7 @@ through here instead and neither can break them again.
     from netgrow_paths import content
     dom = ng.MaskDomain(content("svg/lung_01_mask.png"))
 """
+import os
 from pathlib import Path
 
 # This file sits beside the engine in python_code/, which is one level
@@ -32,6 +33,18 @@ MESHES = CONTENT / "meshes"
 VOLUMES = CONTENT / "3D_volumes"
 PRESETS = CONTENT / "presets"
 LIGHTWAVE = CONTENT / "Lightwave_2026"
+
+# Where a person's OWN files go: their settings, the presets they save,
+# and the first export of a shape that came with the app. None in this
+# project, which keeps Joe's setup exactly as it always was: settings in
+# ~/.branching_networks, presets in the content folder's presets/,
+# exports beside the shape. The app folder (make_app_folder.py) sets it to
+# a folder of the user's own, as Blur Sharpen does, because there the
+# content folder belongs to the app and is only read. Request 50, step 2.
+# BRANCHING_NETWORKS_FOLDER puts it somewhere else; the tests do.
+USER = Path(os.environ.get("BRANCHING_NETWORKS_FOLDER")
+            or Path.home() / "Library" / "Application Support"
+            / "Branching Networks")
 
 
 def content(rel):

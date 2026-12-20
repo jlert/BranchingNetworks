@@ -2,7 +2,7 @@
  "app": "netgrow_app6",
  "format": 1,
  "saved": "2026-09-13 07:48",
- "shape": "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/circle_2.svg",
+ "shape": "svg/basic_svg/circle_2.svg",
  "params": {
   "terminals": 40000,
   "draft_terminals": 504,
@@ -101,7 +101,7 @@
   "second_name": "collagen"
  },
  "roots": {
-  "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/circle_2.svg": [
+  "svg/basic_svg/circle_2.svg": [
    0.0,
    0.796875,
    -0.000784929114555003,
@@ -110,7 +110,7 @@
   ]
  },
  "roots_v": {
-  "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/circle_2.svg": [
+  "svg/basic_svg/circle_2.svg": [
    -0.020625000000000004,
    -0.796875,
    0.025070487421531236,

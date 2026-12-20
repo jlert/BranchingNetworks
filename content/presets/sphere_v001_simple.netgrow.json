@@ -2,7 +2,7 @@
  "app": "netgrow_app7",
  "format": 1,
  "saved": "2026-09-18 07:13",
- "shape": "/Users/josephlertola/Projects/branching_networks/Lightwave_2026/objects/sphere_v001.lwo",
+ "shape": "meshes/sphere_v001.lwo",
  "params": {
   "terminals": 40000,
   "draft_terminals": 300,

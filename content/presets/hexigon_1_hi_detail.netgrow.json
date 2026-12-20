@@ -2,7 +2,7 @@
  "app": "netgrow_app7",
  "format": 1,
  "saved": "2026-09-16 08:42",
- "shape": "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/hexigon_1.svg",
+ "shape": "svg/basic_svg/hexigon_1.svg",
  "params": {
   "terminals": 40000,
   "draft_terminals": 20000,
@@ -144,7 +144,7 @@
   "second_name": "collagen"
  },
  "roots": {
-  "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/hexigon_1.svg": [
+  "svg/basic_svg/hexigon_1.svg": [
    0.009374999999999911,
    -0.6893750000000001,
    -0.01585120025275607,
@@ -153,7 +153,7 @@
   ]
  },
  "roots_v": {
-  "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/hexigon_1.svg": [
+  "svg/basic_svg/hexigon_1.svg": [
    -0.020609718513142194,
    0.6824229373974997,
    -0.01777496911567091,
@@ -162,7 +162,7 @@
   ]
  },
  "roots2": {
-  "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/hexigon_1.svg": [
+  "svg/basic_svg/hexigon_1.svg": [
    -0.05687500000000001,
    0.6893750000000001,
    0.012014487753924464,
@@ -171,7 +171,7 @@
   ]
  },
  "roots2_v": {
-  "/Users/josephlertola/Projects/branching_networks/svg/basic_svg/hexigon_1.svg": [
+  "svg/basic_svg/hexigon_1.svg": [
    -0.708125,
    0.15437499999999993,
    0.9771919433114254,

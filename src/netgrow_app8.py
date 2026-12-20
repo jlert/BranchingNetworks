@@ -246,10 +246,14 @@ APP_ICON = APP_DIR / "app_icon.png"      # step 9; make_mac_app.py draws it
 # the code, which is why this was APP_DIR everywhere.
 from netgrow_paths import CONTENT as CONTENT_DIR
 from netgrow_paths import DOCS as DOCS_DIR
+# The user's own folder, or None in Joe's project: see netgrow_paths.
+# With one, the settings, saved presets and first exports go there, and
+# nothing is read from ~/.branching_networks (request 50, step 2).
+from netgrow_paths import USER as USER_DIR
+SETTINGS_HOME = (Path.home() / ".branching_networks" / "settings_v8.json"
+                 if USER_DIR is None else USER_DIR / "settings.json")
 # NETGROW_SETTINGS lets tests use a scratch file instead of your own
-SETTINGS = Path(os.environ.get(
-    "NETGROW_SETTINGS",
-    Path.home() / ".branching_networks" / "settings_v8.json"))
+SETTINGS = Path(os.environ.get("NETGROW_SETTINGS", SETTINGS_HOME))
 SETTINGS_V7 = Path.home() / ".branching_networks" / "settings_v7.json"
 SETTINGS_V6 = Path.home() / ".branching_networks" / "settings_v6.json"
 SETTINGS_V1 = Path.home() / ".branching_networks" / "settings.json"
@@ -262,6 +266,9 @@ SETTINGS_V5 = Path.home() / ".branching_networks" / "settings_v5.json"
 # picked up whatever shape and join style were last used in app3, so it
 # passed or failed depending on the machine it ran on.
 SETTINGS_PINNED = "NETGROW_SETTINGS" in os.environ
+# The older versions' files are Joe's, so a copy with a folder of its
+# own never reads them, even on his Mac.
+SETTINGS_INHERIT = not SETTINGS_PINNED and USER_DIR is None
 DEFAULT_SHAPE = CONTENT_DIR / "svg" / "lung_01.svg"
 DRAFT_TERMINALS = 450
 POINTS_SLOW = 120_000        # warn beyond this many routing points
@@ -415,6 +422,65 @@ def preset_core(d):
     be compared by. Through JSON, so a tuple on one side and the list it
     becomes on disk compare equal."""
     return json.dumps({k: d.get(k) for k in PRESET_CORE}, sort_keys=True)
+
+
+def shape_in_content(path):
+    """A shape's place inside the content folder, as text with forward
+    slashes ("svg/basic_svg/circle_2.svg"), or None when it is anywhere
+    else. Saved in a preset beside the absolute path, so a preset of one
+    of the app's own shapes still finds it on another machine or after
+    the app has moved (request 50, step 2)."""
+    if not path:
+        return None
+    try:
+        return Path(path).resolve().relative_to(CONTENT_DIR).as_posix()
+    except (ValueError, OSError):
+        return None
+
+
+def preset_shape(data, preset_file=None):
+    """Where a preset's shape is on THIS machine.
+
+    A preset names its shape by the absolute path it had when it was
+    saved, and since 20 December 2026 also by `shape_in_content` when it
+    was one of the content folder's. The presets that come with the app
+    name theirs by that place alone, as a relative "shape". Tried in
+    order: the path as saved; a relative one in the content folder, then
+    beside the preset; `shape_in_content`. When none is there the saved
+    path comes back as it was (a relative one inside the content folder),
+    and the load asks about it as it always has: "The preset's shape has
+    moved". A preset whose saved path is still there loads exactly as
+    before.
+    """
+    shape = data.get("shape")
+    if not shape:
+        return shape
+    p = Path(shape)
+    tries = []
+    if p.is_absolute():
+        if p.exists():
+            return shape
+    else:
+        tries.append(CONTENT_DIR / p)
+        if preset_file:
+            tries.append(Path(preset_file).parent / p)
+    rel = data.get("shape_in_content")
+    if isinstance(rel, str) and rel:
+        tries.append(CONTENT_DIR / rel)
+    for t in tries:
+        if t.exists():
+            return str(t.resolve())
+    return shape if p.is_absolute() else str(CONTENT_DIR / p)
+
+
+def preset_trunk(got, saved_shape):
+    """One trunk's position from a preset's dict of them: the one filed
+    under the preset's own shape, or else the only one there is."""
+    if not isinstance(got, dict):
+        return None
+    if saved_shape in got:
+        return got[saved_shape]
+    return next(iter(got.values()), None)
 
 
 def place_export_preset(data, made, here, stem, ext):
@@ -1860,7 +1926,7 @@ def shade_faces(V, faces, right, up, d, base, light=(0.45, 0.55, 0.70),
 
 def load_settings():
     s = {}
-    chain = ((SETTINGS,) if SETTINGS_PINNED
+    chain = ((SETTINGS,) if not SETTINGS_INHERIT
              else (SETTINGS, SETTINGS_V7, SETTINGS_V6, SETTINGS_V5,
                    SETTINGS_V4, SETTINGS_V3, SETTINGS_V2, SETTINGS_V1))
     for path in chain:
@@ -4698,7 +4764,12 @@ class Main(QMainWindow):
         """Help > Control Atlas, in the browser."""
         page = DOCS_DIR / "slider_atlas" / "index.html"
         if not page.exists():
-            self.status(f"the control atlas is not built: {page}")
+            # Joe's project builds it (slider_atlas.py); a copy of the app
+            # may come without it (request 50)
+            self.status(f"the control atlas is not built: {page}"
+                        if USER_DIR is None else
+                        "the control atlas, pictures of every control, is "
+                        "not included in this copy of the app")
             return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(page)))
 
@@ -7066,12 +7137,28 @@ class Main(QMainWindow):
     PRESET_FILTER = "Netgrow preset (*.netgrow.json);;All files (*)"
 
     def preset_dir(self):
-        d = CONTENT_DIR / "presets"
+        """Where Save preset offers to put one: the content folder's
+        presets/ in Joe's project, as always, and the user's own folder
+        in a copy that has one, where the app's content is only read."""
+        d = (CONTENT_DIR / "presets" if USER_DIR is None
+             else USER_DIR / "presets")
         try:
-            d.mkdir(exist_ok=True)
+            d.mkdir(parents=True, exist_ok=True)
         except Exception:
             return CONTENT_DIR
         return d
+
+    def preset_open_dir(self):
+        """Where Load preset opens: the same, except that a copy with a
+        folder of its own opens on the presets that came with it until
+        the user has saved one of theirs. Only looks: the user's folder
+        is made when a preset is first saved there, not by a load."""
+        if USER_DIR is None:
+            return self.preset_dir()
+        d = USER_DIR / "presets"
+        if d.is_dir() and any(d.glob("*" + PRESET_EXT)):
+            return d
+        return CONTENT_DIR / "presets"
 
     def _preset_data(self):
         """The preset as a dict. Save preset writes it, and so does every
@@ -7086,6 +7173,11 @@ class Main(QMainWindow):
             "params": self.collect(),
             "roots": {}, "roots_v": {}, "roots2": {}, "roots2_v": {},
         }
+        inside = shape_in_content(self.shape_path)
+        if inside:
+            # one of the content folder's own shapes: found by this too
+            # when the absolute path is not there (preset_shape)
+            data["shape_in_content"] = inside
         # roots2 are the SECOND network's handles, kept the same way
         for key in ("roots", "roots_v", "roots2", "roots2_v"):
             got = self.settings.get(key, {}).get(self.shape_path)
@@ -7223,7 +7315,8 @@ class Main(QMainWindow):
     @guarded
     def load_preset(self):
         fn, _ = QFileDialog.getOpenFileName(
-            self, "Load preset", str(self.preset_dir()), self.PRESET_FILTER)
+            self, "Load preset", str(self.preset_open_dir()),
+            self.PRESET_FILTER)
         if not fn:
             return
         self._record_state()
@@ -7240,13 +7333,20 @@ class Main(QMainWindow):
                 f"not a preset this application wrote.")
             return
 
-        shape = data.get("shape")
+        # The shape where this machine has it (preset_shape): the path as
+        # saved when it is there, which is every preset made before 20
+        # December 2026 on the Mac it was made on.
+        saved_shape = data.get("shape")
+        shape = preset_shape(data, fn)
         want_shape = False
         if shape and str(shape) != str(self.shape_path or ""):
             got = self._ask_about_shape(Path(fn).name, shape)
             if got is None:
                 return
             want_shape, shape = got
+        # the preset's own shape is the one already open
+        same = (not want_shape and bool(shape)
+                and str(shape) == str(self.shape_path or ""))
 
         # A preset saved beside an export says what it was made for. Put
         # back what that export used beyond the controls, BEFORE the solve
@@ -7260,16 +7360,26 @@ class Main(QMainWindow):
         # The trunk positions go in FIRST. load_shape reads them back out
         # of the settings when it places the handles, so writing them
         # afterwards would leave the handles where the old shape had them.
-        for key in ("roots", "roots_v", "roots2", "roots2_v"):
+        for key in TRUNK_KEYS:
             got = data.get(key)
             if isinstance(got, dict):
-                self.settings.setdefault(key, {}).update(got)
-                if want_shape and shape != data.get("shape"):
-                    # found somewhere else: carry the trunks to the new path
-                    old = data.get(key, {})
-                    for v in old.values():
-                        self.settings[key][shape] = v
-                        break
+                # filed under the paths the preset names, as always; a
+                # relative one, as the app's own presets have, means
+                # nothing outside the preset and is not kept
+                self.settings.setdefault(key, {}).update(
+                    {k: v for k, v in got.items() if Path(k).is_absolute()})
+                v = preset_trunk(got, saved_shape)
+                if shape and shape != saved_shape and v is not None:
+                    # found somewhere else, or named by its place in the
+                    # content folder: carry the trunk to the path it
+                    # has on this machine
+                    self.settings[key][shape] = v
+                elif shape and v is None and key in ("roots2", "roots2_v"):
+                    # Saved with the second network's handle where it
+                    # starts, so put it there and not where it was last
+                    # dragged on this shape. The first network's two are
+                    # in every preset of a flat shape.
+                    self.settings[key].pop(str(shape), None)
 
         notes = self.apply_params(data["params"])
         if want_shape and shape:
@@ -7277,6 +7387,15 @@ class Main(QMainWindow):
             # and the grow-in combo to decide how to read the file
             self.load_shape(str(shape))
         else:
+            if same and not self.is3d and self.domain is not None:
+                # The preset's shape is already open, so load_shape is not
+                # called, and until 20 December 2026 nothing moved the
+                # handles: the trunks went into the settings and the
+                # network grew from wherever they were last dragged on
+                # this shape. Joe's lung preset grew two different
+                # networks that way. Placed now as loading the shape would.
+                self._place_trunks()
+                self._show_root()
             self.settings["params"] = self.collect()
             save_settings(self.settings)
             if self.domain is not None:
@@ -7286,7 +7405,7 @@ class Main(QMainWindow):
         self._set_preset(fn, self.collect())
         made = data.get("saved", "")
         msg = f"loaded {Path(fn).name}" + (f", saved {made}" if made else "")
-        if not want_shape and shape:
+        if not want_shape and shape and not same:
             msg += "  ·  settings only, shape unchanged"
         if notes:
             msg += "  ·  " + "; ".join(notes[:3])
@@ -7448,6 +7567,20 @@ class Main(QMainWindow):
         self._tips_changed()
 
         self.lbl_shape.setText(Path(path).name)
+        self._place_trunks()
+        self._show_root()
+        self._update_estimate()
+        self.settings["last_shape"] = path
+        save_settings(self.settings)
+        self.solve(final=False)
+
+    def _place_trunks(self):
+        """Put all four trunk handles on the flat shape in hand: where the
+        settings have them for this shape, or where they start. Part of
+        load_shape until 20 December 2026, and its own method since, so
+        that loading a preset whose shape is already open puts the
+        handles where the preset has them too."""
+        dom, path = self.domain, self.shape_path
         _, W = self.area_W()
         deep = dom.inside_point()
         r = self.settings["roots"].get(path)
@@ -7467,11 +7600,6 @@ class Main(QMainWindow):
             self.wV.place(rV, deep - rV, max(self.k_slen.value(), 0.02) * W)
         self.wA2.root = self.wV2.root = None
         self._place_second_handles()
-        self._show_root()
-        self._update_estimate()
-        self.settings["last_shape"] = path
-        save_settings(self.settings)
-        self.solve(final=False)
 
     def _keep_shape_pictures(self, tmp):
         """Hold the folder the shape just loaded was drawn into, and delete
@@ -9914,6 +10042,13 @@ class Main(QMainWindow):
                     *(mine.get(k) for k in EXPORT_EXT if k != kind)):
             if got and os.path.isdir(got):
                 return got
+        if USER_DIR is not None and (not self.shape_path
+                                     or shape_in_content(self.shape_path)):
+            # A copy with a folder of its own: the app's shapes are in
+            # the app's folder, which is only read, so the first export
+            # of one of them goes to Pictures, as Blur Sharpen's does.
+            pics = Path.home() / "Pictures"
+            return str(pics if pics.is_dir() else Path.home())
         if self.shape_path:
             return str(Path(self.shape_path).parent)
         return str(CONTENT_DIR)

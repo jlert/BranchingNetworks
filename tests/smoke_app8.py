@@ -15,6 +15,9 @@ import os, sys, time, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(
     os.path.abspath(__file__)), os.pardir, "src"))
 os.environ["NETGROW_SETTINGS"] = tempfile.mktemp(suffix=".json")
+# A copy of the app with a folder of its own (netgrow_paths.USER) keeps
+# the user's presets there: never the real one in a test
+os.environ["BRANCHING_NETWORKS_FOLDER"] = tempfile.mkdtemp(prefix="bn_user_")
 import numpy as np
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QTimer
@@ -22,6 +25,9 @@ import netgrow_app8 as A
 import netgrow_mesh as nm
 from netgrow_paths import content
 OUT3D = tempfile.mkdtemp(prefix='netgrow_3d_')
+from pathlib import Path
+# the control atlas, which a copy of the app may come without
+ATLAS = A.DOCS_DIR / "slider_atlas" / "index.html"
 
 app = QApplication(sys.argv)
 w = A.Main()
@@ -1395,8 +1401,13 @@ def s_menus():
         [a for a in w.menu_help.actions()][0].trigger()
     finally:
         A.QDesktopServices.openUrl = old_open
-    assert seen and seen[0].toLocalFile().endswith(
-        "slider_atlas/index.html"), seen
+    if ATLAS.exists():
+        assert seen and seen[0].toLocalFile().endswith(
+            "slider_atlas/index.html"), seen
+    else:
+        # a copy of the app without it: said, and nothing opened
+        assert not seen, seen
+        assert "control atlas" in w.status_text, w.status_text
     # the status line: short in the bar, whole in the tooltip and Info;
     # a progress line is shown and not kept
     long = ("FINAL · 4,500 tips · 38,000 routing points · trunk/twig "
@@ -1494,7 +1505,8 @@ def s_look():
         c = w.lbl_anim.palette().color(QPalette.ColorRole.WindowText)
         assert c.lightness() > 128 and c.alpha() == 170, (c.name(), c.alpha())
         assert A.warn_red() == "#ff8a80" and A.link_blue() == "#7ab8ff"
-        assert "#7ab8ff" in w._section_help("grow")
+        if ATLAS.exists():               # the link is the atlas's
+            assert "#7ab8ff" in w._section_help("grow")
     finally:
         QApplication.setPalette(old); look_changed()
     c = w.lbl_anim.palette().color(QPalette.ColorRole.WindowText)
@@ -1514,9 +1526,13 @@ def s_help():
     for k in w.tabs._keys:
         sec = w.tabs.sections[k]
         assert isinstance(sec.help, HelpButton), k
-        assert w.atlas_page(k).exists(), w.atlas_page(k)
         text = _html.unescape(w._section_help(k))
-        assert w.atlas_page(k).name in text, (k, text)
+        if ATLAS.exists():
+            assert w.atlas_page(k).exists(), w.atlas_page(k)
+            assert w.atlas_page(k).name in text, (k, text)
+        else:
+            # no atlas in this copy: the "?" still says the rest
+            assert "href" not in text, (k, text)
         assert w.section_intro[k] in text, (k, text)
     was = w.cb_kind_net.currentText()
     for kind, gone, kept in (("Single trunk", w.k_exch, w.k_bg),
@@ -1539,7 +1555,10 @@ def s_help():
     sec.help.click(); app.processEvents()
     p = sec.help.popup
     assert p is not None and p.isVisible(), "no popup"
-    assert p.label.openExternalLinks() and " href=" in p.label.text()
+    if ATLAS.exists():
+        assert p.label.openExternalLinks() and " href=" in p.label.text()
+    else:
+        assert " href=" not in p.label.text(), p.label.text()
     p.close(); app.processEvents()
     print(f"  a ? on {len(w.tabs._keys)} sections; Shape's lists what is "
           "hidden, by network kind")
@@ -2219,6 +2238,148 @@ def s_preset_settings_only():
     os.unlink(fn)
 
 
+def _trunks_at(want, wantv, tol=1e-9):
+    """The two first-network handles are where a preset's trunks say."""
+    _, W = w.area_W()
+    for h, r in ((w.wA, want), (w.wV, wantv)):
+        assert np.allclose(h.root, r[:2], atol=tol), (h.root, r[:2])
+        assert np.allclose(h.direction(), r[2:4], atol=1e-6), (
+            h.direction(), r[2:4])
+        assert abs(h.length() / W - r[4]) < 1e-6, (h.length() / W, r[4])
+
+
+def s_preset_same_shape_trunks():
+    """A preset whose shape is ALREADY OPEN puts the trunks where it has
+    them. Until 20 December 2026 they went into the settings while the
+    handles stayed where they were last dragged, so Joe's lung preset grew
+    one network when the lung was open and another when it was not."""
+    assert not w.is3d and w.shape_path, w.shape_path
+    fn = tempfile.mktemp(suffix=".netgrow.json")
+    A.QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (fn, ""))
+    w.save_preset()
+    import json as _j
+    d = _j.load(open(fn))
+    want, wantv = d["roots"][w.shape_path], d["roots_v"][w.shape_path]
+    # one of the content folder's shapes says so (request 50, step 2)
+    assert d.get("shape_in_content") == A.shape_in_content(w.shape_path), d
+    # drag both trunks somewhere else, as a mouse would leave them
+    _, W = w.area_W()
+    for h in (w.wA, w.wV):
+        h.place(tuple(h.root + 0.04 * W * h.direction()), h.direction(),
+                0.8 * h.length())
+    w._save_trunks()
+    assert not np.allclose(w.settings["roots"][w.shape_path], want)
+    A.QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (fn, ""))
+    w.load_preset()                       # same shape, so nothing is asked
+    _trunks_at(want, wantv)
+    assert np.allclose(w.settings["roots"][w.shape_path], want)
+    assert "settings only" not in w.status_text, w.status_text
+    print("  a preset of the shape already open puts its trunks back")
+    os.unlink(fn)
+
+
+SHAPE_BEFORE = {}
+
+
+def s_preset_relative_shape():
+    """The presets that come with the app name their shape by its place
+    in the content folder, so they load on any machine: the shape is
+    found there and the trunks are filed under the path it has here."""
+    import json as _j
+    SHAPE_BEFORE["path"] = w.shape_path
+    SHAPE_BEFORE["ask"] = w.__dict__.get("_ask_about_shape")
+    # circle_2 is artery and vein at 40,000 tips: the steps after this
+    # one want the controls they had
+    SHAPE_BEFORE["params"] = w.collect()
+    src = _j.load(open(A.CONTENT_DIR / "presets" / "circle_2.netgrow.json"))
+    rel = "svg/basic_svg/circle_2.svg"
+    body = dict(src, shape=rel)
+    for k in A.TRUNK_KEYS:
+        v = A.preset_trunk(src.get(k), src.get("shape"))
+        body[k] = {rel: v} if v is not None else {}
+    fn = tempfile.mktemp(suffix=".netgrow.json")
+    _j.dump(body, open(fn, "w"))
+    found = str((A.CONTENT_DIR / rel).resolve())
+    assert A.preset_shape(body, fn) == found, A.preset_shape(body, fn)
+    # a missing absolute path falls back on shape_in_content ...
+    assert A.preset_shape({"shape": "/gone/circle_2.svg",
+                           "shape_in_content": rel}) == found
+    # ... and a path that is there is used exactly as saved
+    assert A.preset_shape({"shape": found + "",
+                           "shape_in_content": "svg/lung_01.svg"}) == found
+    asked = []
+    w._ask_about_shape = lambda name, shape: (asked.append(shape)
+                                              or (True, shape))
+    A.QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (fn, ""))
+    w.load_preset()
+    assert asked == [found], asked
+    assert w.shape_path == found, w.shape_path
+    _trunks_at(body["roots"][rel], body["roots_v"][rel])
+    for k in A.TRUNK_KEYS:
+        assert rel not in w.settings.get(k, {}), f"{k} kept the relative key"
+    print(f"  a preset naming {rel} loads it from the content folder, "
+          f"trunks and all")
+    os.unlink(fn)
+
+
+def s_preset_relative_back():
+    """Back to the shape and the controls the steps before had, for the
+    steps after."""
+    if SHAPE_BEFORE.get("ask") is not None:
+        w._ask_about_shape = SHAPE_BEFORE["ask"]
+    else:
+        w.__dict__.pop("_ask_about_shape", None)
+    notes = w.apply_params(SHAPE_BEFORE["params"])
+    assert not notes, notes
+    w.load_shape(SHAPE_BEFORE["path"])
+    assert w.shape_path == SHAPE_BEFORE["path"]
+    got = w.collect()
+    bad = {k: (v, got[k]) for k, v in SHAPE_BEFORE["params"].items()
+           if not _same(v, got[k])}
+    assert not bad, f"not put back: {bad}"
+
+
+def s_own_folder():
+    """A copy of the app with a folder of its own (netgrow_paths.USER):
+    settings there and never Joe's older files, presets saved there, Load
+    preset opening on the app's own until there are some, and the first
+    export of one of the app's shapes going to Pictures. Joe's project
+    has none, and is exactly as it was."""
+    home = Path.home() / ".branching_networks" / "settings_v8.json"
+    if A.USER_DIR is None:
+        assert A.SETTINGS_HOME == home, A.SETTINGS_HOME
+    else:
+        assert A.SETTINGS_HOME == A.USER_DIR / "settings.json"
+        assert not A.SETTINGS_INHERIT
+    assert not A.SETTINGS_INHERIT        # the test pins its own file
+    was = A.USER_DIR
+    mine = Path(tempfile.mkdtemp(prefix="bn_own_"))
+    try:
+        A.USER_DIR = None
+        assert w.preset_dir() == A.CONTENT_DIR / "presets"
+        assert w.preset_open_dir() == A.CONTENT_DIR / "presets"
+        A.USER_DIR = mine
+        # looking for presets makes no folder; saving one does
+        assert w.preset_open_dir() == A.CONTENT_DIR / "presets"
+        assert not (mine / "presets").exists(), "a load made the folder"
+        assert w.preset_dir() == mine / "presets" and w.preset_dir().is_dir()
+        assert w.preset_open_dir() == A.CONTENT_DIR / "presets"
+        (mine / "presets" / "x.netgrow.json").write_text("{}")
+        assert w.preset_open_dir() == mine / "presets"
+        if A.shape_in_content(w.shape_path) and not w._export_mem():
+            pics = Path.home() / "Pictures"
+            old = w.settings.pop("export_dirs", None)
+            try:
+                assert w._export_dir("png") == str(
+                    pics if pics.is_dir() else Path.home())
+            finally:
+                if old is not None:
+                    w.settings["export_dirs"] = old
+    finally:
+        A.USER_DIR = was
+    print("  own folder: settings, presets and first exports placed")
+
+
 def s_preset_unknown_value():
     """A preset naming something this build has never heard of must load
     everything else and SAY so, not refuse the lot or fail silently.
@@ -2242,7 +2403,9 @@ def s_preset_unknown_value():
 
 
 steps.extend([s_preset_table, s_preset_roundtrip, s_preset_save_load,
-              s_preset_settings_only, s_preset_unknown_value])
+              s_preset_settings_only, s_preset_same_shape_trunks,
+              s_preset_relative_shape, s_preset_relative_back,
+              s_own_folder, s_preset_unknown_value])
 
 
 # ----------------------------------------------------------------------
